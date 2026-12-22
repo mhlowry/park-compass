@@ -1,0 +1,15 @@
+{
+  "name": "Park Compass",
+  "short_name": "Compass",
+  "description": "What to do next at Walt Disney World, for two.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3d1758",
+  "theme_color": "#3d1758",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

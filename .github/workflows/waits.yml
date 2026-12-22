@@ -1,0 +1,137 @@
+# Keeps Park Compass's wait-time model growing.
+#  * every 10 min: snapshot the four parks' live waits (tools/collect_waits.py).
+#  * every 6 h (and on demand): pull ThemeParks.wiki's own change log for the
+#    last 2 park days (7 when starting from nothing), rebuild model.json from
+#    everything collected (tools/analyze_waits.py) and commit it to main only if
+#    the model itself changed. Once a day, CSVs older than 120 days are pruned.
+# The raw CSVs never go into git: this repository is public and ThemeParks.wiki's
+# terms do not allow republishing their data as a feed. They live in the
+# Actions cache (newest entry restored through the `waits-history-` prefix, a
+# new entry saved by every run). GitHub evicts a cache entry after 7 days
+# without use, so if this workflow stops for a week, collection starts over and
+# the /history backfill recovers the last 7 days (30 with THEMEPARKS_API_KEY).
+# Data: Powered by ThemeParks.wiki; TouringPlans.com datasets (cached, fetched once).
+name: waits
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Which job to run
+        type: choice
+        options: [analyze, collect]
+        default: analyze
+
+permissions:
+  contents: write
+
+env:
+  # optional: a free ThemeParks.wiki key (repository secret) widens /history from 7 to 30 days
+  THEMEPARKS_API_KEY: ${{ secrets.THEMEPARKS_API_KEY }}
+
+# one job at a time touches the history cache, so no run saves over rows another just added
+concurrency:
+  group: waits-history
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.event.schedule == '*/10 * * * *' || inputs.job == 'collect'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore collected history
+        uses: actions/cache/restore@v4
+        with:
+          path: history
+          key: waits-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: waits-history-
+      - name: Snapshot live waits
+        run: python3 tools/collect_waits.py history
+      - name: Save collected history
+        uses: actions/cache/save@v4
+        with:
+          path: history
+          key: waits-history-${{ github.run_id }}-${{ github.run_attempt }}
+
+  analyze:
+    if: github.event.schedule == '23 */6 * * *' || github.event_name == 'workflow_dispatch' && inputs.job != 'collect'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas
+      - name: Restore collected history
+        id: hist
+        uses: actions/cache/restore@v4
+        with:
+          path: history
+          key: waits-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: waits-history-
+      - name: Backfill the ThemeParks.wiki change log
+        continue-on-error: true
+        run: |
+          days=2
+          [ -z "${{ steps.hist.outputs.cache-matched-key }}" ] && days=7   # starting over: take all the API allows
+          python3 tools/collect_waits.py history --history-days "$days"
+      - name: Prune CSVs older than 120 days (once a day)
+        run: |
+          [ "$(date -u +%H)" -lt 6 ] || [ "${{ github.event_name }}" = workflow_dispatch ] || exit 0
+          cutoff=$(date -u -d '120 days ago' +%F)
+          find history -name '????-??-??.csv' 2>/dev/null | while read -r f; do
+            [ "$(basename "$f" .csv)" \< "$cutoff" ] && rm -v "$f"
+          done
+          du -sh history 2>/dev/null || true
+      - name: Save collected history
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: history
+          key: waits-history-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Restore the TouringPlans 2015-2021 bootstrap
+        id: tp
+        uses: actions/cache@v4
+        with:
+          path: tp
+          key: touringplans-2015-2021-v1
+      - name: Download the TouringPlans datasets (only when not cached)
+        if: steps.tp.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p tp
+          for f in 7_dwarfs_train alien_saucers expedition_everest flight_of_passage kilimanjaro_safaris \
+                   navi_river pirates_of_caribbean rock_n_rollercoaster slinky_dog soarin spaceship_earth toy_story_mania; do
+            curl -fsS --retry 2 -o "tp/$f.csv" "https://cdn.touringplans.com/datasets/$f.csv" || rm -f "tp/$f.csv"
+            sleep 2
+          done
+      - name: Rebuild model.json
+        run: |
+          tp=""; ls tp/*.csv >/dev/null 2>&1 && tp="--touringplans tp"
+          python3 tools/analyze_waits.py --history history $tp --catalog data.js --out "$RUNNER_TEMP/model.json" --validate
+      - name: Commit model.json to main if the model changed
+        run: |
+          changed=$(python3 - <<'PY'
+          import json, os
+          new = json.load(open(os.environ["RUNNER_TEMP"] + "/model.json"))
+          old = json.load(open("model.json")) if os.path.exists("model.json") else {}
+          strip = lambda m: {k: v for k, v in m.items() if k != "generated"}
+          print("yes" if strip(new) != strip(old) else "no")
+          PY
+          )
+          [ "$changed" = yes ] || { echo "model unchanged"; exit 0; }
+          cp "$RUNNER_TEMP/model.json" model.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add model.json
+          git commit --quiet -m "model.json: rebuild from collected waits"
+          git push --quiet origin HEAD:${{ github.event.repository.default_branch }}

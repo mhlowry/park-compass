@@ -1,0 +1,1093 @@
+[
+ {
+  "p": "mk",
+  "r": "Aloha Isle",
+  "where": "Adventureland",
+  "items": [
+   "Pineapple DOLE Whip soft-serve (order without the vanilla swirl)",
+   "DOLE Whip Float (no vanilla)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "Sunshine Tree Terrace",
+  "where": "Adventureland",
+  "items": [
+   "Strawberry DOLE Whip",
+   "Orange DOLE soft-serve and Orange Float (order without vanilla)"
+  ],
+  "src": "https://veganpassholder.com/vegan-options/vegan-magic-kingdom/",
+  "seen": "2026-11-02",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "Jungle Navigation Co. LTD Skipper Canteen",
+  "where": "Adventureland",
+  "items": [
+   "Falls Family Falafel",
+   "Curried Vegetable Crew Stew",
+   "Panna-Connie's Congo Lime Delight"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "Pecos Bill Tall Tale Inn and Cafe",
+  "where": "Frontierland",
+  "items": [
+   "Southwest Black Bean Burger"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "Columbia Harbour House",
+  "where": "Liberty Square",
+  "items": [
+   "Plant-based Crab Cake Sandwich"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "Liberty Tree Tavern",
+  "where": "Liberty Square",
+  "items": [
+   "Impossible Meatloaf",
+   "Johnny Appleseed's Warm Apple Cake"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "Pinocchio Village Haus",
+  "where": "Fantasyland",
+  "items": [
+   "Plant-based Cheese Pizza"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "Be Our Guest Restaurant",
+  "where": "Fantasyland",
+  "items": [
+   "Charred Eggplant",
+   "Mixed Greens Salad",
+   "The Grey Stuff (plant-based)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "Cinderella's Royal Table",
+  "where": "Fantasyland",
+  "items": [
+   "Traditional Plant-based Breakfast",
+   "Pan-roasted Cauliflower",
+   "Floating Island"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "Casey's Corner",
+  "where": "Main Street, U.S.A.",
+  "items": [
+   "Plant-based Hot Dog",
+   "Plant-based Chicago-style Dog"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "The Plaza Restaurant",
+  "where": "Main Street, U.S.A.",
+  "items": [
+   "Impossible Chili Burger",
+   "House Salad"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "Tony's Town Square Restaurant",
+  "where": "Main Street, U.S.A.",
+  "items": [
+   "Eggplant Parmigiana",
+   "Insalata della Casa",
+   "Sorbetto"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "The Crystal Palace",
+  "where": "Main Street, U.S.A.",
+  "items": [
+   "Plant-based Mickey-shaped Waffles (breakfast)",
+   "Breakfast Scramble with Mushrooms and Spinach (breakfast)",
+   "Vegetable Chana Masala (lunch/dinner)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "mk",
+  "r": "Cosmic Ray's Starlight Café",
+  "where": "Tomorrowland",
+  "items": [
+   "Patty Melt (plant-based)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ep",
+  "r": "Connections Eatery",
+  "where": "World Celebration",
+  "items": [
+   "General Tso's Tofu Salad",
+   "Mango Coconut Milk Shake"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ep",
+  "r": "Sunshine Seasons",
+  "where": "World Nature (The Land)",
+  "items": [
+   "Plant-based Sofritas bowl",
+   "Plant-based Cookies 'n \"Cream\" Chocolate Mousse Cup"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ep",
+  "r": "Garden Grill Restaurant",
+  "where": "World Nature (The Land)",
+  "items": [
+   "Plant-based Mickey Waffles (breakfast)",
+   "Pulled \"Pork\" with Southern BBQ Sauce",
+   "Smoked \"Sausage\"",
+   "Strawberry Shortcake Crumble with Plant-based Whipped Cream"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ep",
+  "r": "Coral Reef Restaurant",
+  "where": "World Nature (The Seas)",
+  "items": [
+   "Coastal Palm Cakes",
+   "Caribbean Salad",
+   "Chocolate Mousse Bar"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ep",
+  "r": "Akershus Royal Banquet Hall",
+  "where": "World Showcase - Norway",
+  "items": [
+   "Plant-based Egg Scramble and Plant-based Sausage (breakfast)",
+   "Plant-based Bratwurst",
+   "Plant-based Meatball",
+   "Plant-based Apple Cake with Plant-based Vanilla Gelato"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ep",
+  "r": "Biergarten Restaurant",
+  "where": "World Showcase - Germany",
+  "items": [
+   "Plant-based Bratwurst",
+   "Potato Pancake",
+   "Beet and Apple Salad"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ep",
+  "r": "Regal Eagle Smokehouse: Craft Drafts & Barbecue",
+  "where": "World Showcase - The American Adventure",
+  "items": [
+   "Plant-based Chili Baked Potato",
+   "Seasoned French Fries"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ep",
+  "r": "Spice Road Table",
+  "where": "World Showcase - Morocco",
+  "items": [
+   "House-made Hummus Fries",
+   "Pomegranate-Chili Crispy Cauliflower",
+   "Lemon-Vegetable Tagine"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ep",
+  "r": "Rose & Crown Dining Room",
+  "where": "World Showcase - United Kingdom",
+  "items": [
+   "Vegetable Tikka Masala",
+   "Coronation Salad",
+   "Eton Mess with Fresh Strawberries and \"Cream\""
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ep",
+  "r": "Le Cellier Steakhouse",
+  "where": "World Showcase - Canada",
+  "items": [
+   "Banana Split (plant-based)",
+   "Miso Roasted Cabbage (plant-based entree; may rotate)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ep",
+  "r": "Chestnuts & Good Cheer Holiday Kitchen",
+  "where": "World Showcase Plaza (near Disney Traders)",
+  "items": [
+   "Fire-roasted Chestnuts",
+   "Cinnamon-glazed Pecans",
+   "Cinnamon-glazed Cashews"
+  ],
+  "src": "https://blogmickey.com/2026/11/2026-epcot-festival-of-the-holidays-full-menus-revealed-new-kiosks-98-new-items/",
+  "seen": "2026-11-12",
+  "confidence": "high",
+  "seasonal": true
+ },
+ {
+  "p": "ep",
+  "r": "L'Chaim! Holiday Kitchen",
+  "where": "World Showcase (between France and Morocco)",
+  "items": [
+   "Potato Latkes"
+  ],
+  "src": "https://blogmickey.com/2026/11/2026-epcot-festival-of-the-holidays-full-menus-revealed-new-kiosks-98-new-items/",
+  "seen": "2026-11-12",
+  "confidence": "high",
+  "seasonal": true
+ },
+ {
+  "p": "ep",
+  "r": "Diwali Holiday Kitchen",
+  "where": "Walkway between World Showcase and Imagination!",
+  "items": [
+   "Pani Puri",
+   "Mango Mousse Cup"
+  ],
+  "src": "https://blogmickey.com/2026/11/2026-epcot-festival-of-the-holidays-full-menus-revealed-new-kiosks-98-new-items/",
+  "seen": "2026-11-12",
+  "confidence": "high",
+  "seasonal": true
+ },
+ {
+  "p": "ep",
+  "r": "Refreshment Outpost",
+  "where": "World Showcase - Outpost (between China and Germany)",
+  "items": [
+   "DOLE Whip Raspberry"
+  ],
+  "src": "https://blogmickey.com/2026/11/2026-epcot-festival-of-the-holidays-full-menus-revealed-new-kiosks-98-new-items/",
+  "seen": "2026-11-12",
+  "confidence": "high",
+  "seasonal": true
+ },
+ {
+  "p": "ep",
+  "r": "Tangierine Café: Flavors of the Medina",
+  "where": "World Showcase - Morocco",
+  "items": [
+   "Ras el Hanout Cauliflower Bowl with chickpea salad and golden raisin relish (Festival of the Holidays)"
+  ],
+  "src": "https://themeparkshark.com/2026/11/24/epcot-festival-of-the-holidays-2026-menus/",
+  "seen": "2026-11-24",
+  "confidence": "high",
+  "seasonal": true
+ },
+ {
+  "p": "ep",
+  "r": "Connections Café",
+  "where": "World Celebration",
+  "items": [
+   "Cranberry-Oatmeal Cookie (Holiday Cookie Stroll)"
+  ],
+  "src": "https://blogmickey.com/2026/11/2026-epcot-festival-of-the-holidays-full-menus-revealed-new-kiosks-98-new-items/",
+  "seen": "2026-11-12",
+  "confidence": "high",
+  "seasonal": true
+ },
+ {
+  "p": "hs",
+  "r": "Docking Bay 7 Food and Cargo",
+  "where": "Star Wars: Galaxy's Edge",
+  "items": [
+   "Felucian Falafel and Hummus Garden Spread"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "Ronto Roasters",
+  "where": "Star Wars: Galaxy's Edge",
+  "items": [
+   "Zucchi Wrap",
+   "Triple Suns Breakfast Wrap (breakfast)",
+   "Andoan Fruit with Muja Sauce"
+  ],
+  "src": "https://veganpassholder.com/vegan-options/vegan-hollywood-studios/",
+  "seen": "2026-11-19",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "Milk Stand",
+  "where": "Star Wars: Galaxy's Edge",
+  "items": [
+   "Blue Milk (plant-based)",
+   "Green Milk (plant-based)"
+  ],
+  "src": "https://veganpassholder.com/vegan-options/vegan-hollywood-studios/",
+  "seen": "2026-11-19",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "Woody's Lunch Box",
+  "where": "Toy Story Land",
+  "items": [
+   "Plant-based Totchos",
+   "Toasted \"Cheddar\" Sandwich"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "Roundup Rodeo BBQ",
+  "where": "Toy Story Land",
+  "items": [
+   "Trixie's Plant-based Trio (Scrumptious Bratwurst, Rip Roarin' Rib Chop)",
+   "Combat Carloflower with Harissa Drizzle",
+   "Gruff's Strawberry Shortcake"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "Backlot Express",
+  "where": "Echo Lake",
+  "items": [
+   "Teriyaki Tofu Bowl"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "Hollywood & Vine",
+  "where": "Echo Lake",
+  "items": [
+   "Plant-based Waffles (breakfast)",
+   "Plant-based Crispy Tofu with Vegetables",
+   "Chickpea and Spinach Stew",
+   "Plant-based Peach Cobbler"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "50's Prime Time Café",
+  "where": "Echo Lake",
+  "items": [
+   "Cousin Harold's Rigatoni Pasta (plant-based)",
+   "Traditional Warm Apple Crisp"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "ABC Commissary",
+  "where": "Commissary Lane",
+  "items": [
+   "California Burger (plant-based)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "Sci-Fi Dine-In Theater Restaurant",
+  "where": "Commissary Lane",
+  "items": [
+   "Flying Saucer Impossible Burger",
+   "Sci-Fi Plant Nachos",
+   "Cookie Shake (plant-based)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "Fairfax Fare",
+  "where": "Sunset Boulevard",
+  "items": [
+   "Plant-based Soba Noodle Salad Bowl"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "Rosie's All-American Café",
+  "where": "Sunset Boulevard",
+  "items": [
+   "Plant-based Dog"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "hs",
+  "r": "The Hollywood Brown Derby",
+  "where": "Hollywood Boulevard",
+  "items": [
+   "Wild Mushroom Risotto",
+   "Roasted Butternut Squash Soup",
+   "Orange Hazelnut Chocolate Cake"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ak",
+  "r": "Satu'li Canteen",
+  "where": "Pandora - The World of Avatar",
+  "items": [
+   "Create-Your-Own Bowl with Chili-Spiced Crispy Fried Tofu (rice and black beans or hearty salad base)",
+   "Tropical Pandoran Forest Fruits (breakfast)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ak",
+  "r": "Flame Tree Barbecue",
+  "where": "Discovery Island",
+  "items": [
+   "Impossible Korean Barbecue Sandwich"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ak",
+  "r": "Pizzafari",
+  "where": "Discovery Island",
+  "items": [
+   "Greens and Grains Salad"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ak",
+  "r": "Tiffins Restaurant",
+  "where": "Discovery Island",
+  "items": [
+   "Regional Curry Tasting",
+   "The Land Salad",
+   "Sorbet Trio"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ak",
+  "r": "Harambe Market",
+  "where": "Africa",
+  "items": [
+   "Savanna Salad"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ak",
+  "r": "Kusafiri Coffee Shop & Bakery",
+  "where": "Africa",
+  "items": [
+   "Plant-based Picadillo Bowl (Impossible beef over jollof rice; lunch/dinner)"
+  ],
+  "src": "https://allears.net/2026/01/01/review-it-may-be-tucked-away-but-this-disney-world-restaurant-is-worth-a-stop/",
+  "seen": "2026-01-01",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "ak",
+  "r": "Tusker House Restaurant",
+  "where": "Africa",
+  "items": [
+   "Plant-based Frittata (breakfast)",
+   "House-made Hummus",
+   "African Pilau",
+   "Hummingbird Cake"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Boma - Flavors of Africa",
+  "where": "Animal Kingdom Lodge",
+  "items": [
+   "Plant-based Mickey-shaped Waffles (breakfast)",
+   "Coconut Steel-cut Oatmeal (breakfast)",
+   "Assorted Hummus and Pita",
+   "Berbere Chickpea Salad",
+   "Black-eyed Peas, Greens and Chakalaka"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Jiko - The Cooking Place",
+  "where": "Animal Kingdom Lodge",
+  "items": [
+   "Injera Basket",
+   "Jiko Salad"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "The Mara",
+  "where": "Animal Kingdom Lodge",
+  "items": [
+   "Marrakesh Falafel Platter",
+   "South African Vegetable Bowl",
+   "Chickpea Salad Sandwich",
+   "Sunflower Cake"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Sanaa",
+  "where": "Animal Kingdom Lodge - Kidani Village",
+  "items": [
+   "Plant-based Indian-style Bread Service",
+   "Samosas",
+   "Ankole Cake"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Kona Cafe",
+  "where": "Polynesian Village Resort",
+  "items": [
+   "Plant-based Loco Moco (breakfast)",
+   "Kona Stir-Fry with Tofu",
+   "Edamame Hummus",
+   "No Sugar Added Pineapple Haupia Cake"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "'Ohana",
+  "where": "Polynesian Village Resort",
+  "items": [
+   "'Ohana Plant-based Breakfast Skillet",
+   "'Ohana Plant-based Dinner Skillet",
+   "Plant-based bread service"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Capt. Cook's",
+  "where": "Polynesian Village Resort",
+  "items": [
+   "Pan-Asian Noodles & Vegetables with Tofu",
+   "Roasted Red Pepper and Arugula Burger",
+   "Power Breakfast Bowl (breakfast)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Wailulu Bar & Grill",
+  "where": "Polynesian Village Resort",
+  "items": [
+   "Grilled Tofu Poke Bowl",
+   "Sweet Potato Hummus",
+   "DOLE Whip Sundae"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Trattoria al Forno",
+  "where": "BoardWalk Inn",
+  "items": [
+   "Plant-based \"Bolognese\"",
+   "Tomato Bruschetta",
+   "Spiced Cannoli Cheesecake",
+   "Avocado Toast (breakfast)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "BoardWalk Deli",
+  "where": "BoardWalk Inn",
+  "items": [
+   "Veggie Crunch Muffuletta",
+   "Ciabatta Breakfast Sandwich (breakfast)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Contempo Cafe",
+  "where": "Contemporary Resort",
+  "items": [
+   "Plant-based Sausage, Egg and Cheese Bagel (breakfast)",
+   "Plant-based Cheeseburger featuring Impossible Burger",
+   "Cookies & Cream Mousse Trifle"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "California Grill",
+  "where": "Contemporary Resort",
+  "items": [
+   "Fire-roasted Artichoke Flatbread",
+   "Carrot Gnocchi"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Chef Mickey's",
+  "where": "Contemporary Resort",
+  "items": [
+   "Tofu Scramble (breakfast)",
+   "Plant-based Mickey-shaped Waffles (breakfast)",
+   "Plant-based Penne with Vegetables (dinner)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Grand Floridian Cafe",
+  "where": "Grand Floridian Resort & Spa",
+  "items": [
+   "Tofu Power Bowl (lunch)",
+   "Charred Cauliflower Steak (dinner)",
+   "Fried Green Tomatoes",
+   "Avocado Toast (breakfast)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Gasparilla Island Grill",
+  "where": "Grand Floridian Resort & Spa",
+  "items": [
+   "Impossible Burger",
+   "Tofu Bowl",
+   "Coconut Raspberry Cake",
+   "Breakfast Wrap (breakfast)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Cítricos",
+  "where": "Grand Floridian Resort & Spa",
+  "items": [
+   "Southern-style Fried \"Hen\"",
+   "Mango Coconut Crémeux"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Centertown Market",
+  "where": "Caribbean Beach Resort",
+  "items": [
+   "Plant-based Burger",
+   "Hearty Pinto Bean Tacos",
+   "Plant-based Harvest Breakfast Platter (breakfast)",
+   "Avocado Toast (breakfast)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Sebastian's Bistro",
+  "where": "Caribbean Beach Resort",
+  "items": [
+   "Plant-based Harvest of the Caribbean Platter",
+   "Plant-based Coconut-Pineapple Bread Pudding",
+   "The Spice Necklace Salad"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Primo Piatto",
+  "where": "Riviera Resort",
+  "items": [
+   "Grilled Vegetable Pita",
+   "Avocado Toast (breakfast)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Topolino's Terrace - Flavors of the Riviera",
+  "where": "Riviera Resort",
+  "items": [
+   "Wild Mushroom Scramble (breakfast)",
+   "Pumpkin Chestnut Ravioli (dinner)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Landscape of Flavors",
+  "where": "Art of Animation Resort",
+  "items": [
+   "Plant-based Burger",
+   "Plant-based Greek-style Pita",
+   "Plant-based Waffles (breakfast)",
+   "Vegetable Breakfast Quesadilla (breakfast)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Everything POP Shopping & Dining",
+  "where": "Pop Century Resort",
+  "items": [
+   "Plant-based Burger",
+   "Plant-based Greek-style Pita",
+   "Plant-based Totchos Bowl (breakfast)",
+   "Plant-based Waffles (breakfast)"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Erin McKenna's Bakery NYC",
+  "where": "Disney Springs - The Landing",
+  "items": [
+   "Whole bakery is vegan and gluten-free",
+   "Cinnamon Rolls",
+   "Cookies and Cream Donut",
+   "Strawberry Dream Cupcake"
+  ],
+  "src": "https://veganpassholder.com/vegan-options/disney-springs/",
+  "seen": "2026-08-11",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Salt & Straw",
+  "where": "Disney Springs - West Side",
+  "items": [
+   "Vegan-labeled ice cream flavors (rotate monthly)",
+   "Sugar cone (vegan)"
+  ],
+  "src": "https://veganpassholder.com/vegan-options/disney-springs/",
+  "seen": "2026-08-11",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Morimoto Asia",
+  "where": "Disney Springs - The Landing",
+  "items": [
+   "Kung Pao Cauliflower",
+   "Stir-fried Tofu Medley",
+   "Vegetable Dumplings",
+   "Wok Sautéed Chinese Vegetables",
+   "Edamame"
+  ],
+  "src": "https://veganpassholder.com/vegan-options/disney-springs/",
+  "seen": "2026-08-11",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Jaleo by José Andrés",
+  "where": "Disney Springs - West Side",
+  "items": [
+   "Pan de cristal con tomate",
+   "Escalivada catalana",
+   "Empedrat de mongetes (Catalan bean salad)",
+   "Ensalada verde"
+  ],
+  "src": "https://veganpassholder.com/vegan-options/disney-springs/",
+  "seen": "2026-08-11",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "eet by Maneet Chauhan",
+  "where": "Disney Springs - Marketplace",
+  "items": [
+   "Pani Puri",
+   "Masala Falafel",
+   "Masala Roasted Cauliflower",
+   "Build-your-own bowl with vegan bases and sauces"
+  ],
+  "src": "https://veganpassholder.com/vegan-options/disney-springs/",
+  "seen": "2026-08-11",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Earl of Sandwich",
+  "where": "Disney Springs - Marketplace",
+  "items": [
+   "Vegan Cannonballs! Sandwich"
+  ],
+  "src": "https://veganpassholder.com/vegan-options/disney-springs/",
+  "seen": "2026-08-11",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "D-Luxe Burger",
+  "where": "Disney Springs - Town Center",
+  "items": [
+   "Plant-based Burger"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Swirls on the Water",
+  "where": "Disney Springs - Marketplace",
+  "items": [
+   "DOLE Whip soft-serve (rotating flavors; skip the vanilla swirl)",
+   "DOLE Whip Float"
+  ],
+  "src": "https://disneyworld.disney.go.com/dining/plant-based/",
+  "seen": "2026-12-20",
+  "confidence": "high",
+  "seasonal": false
+ },
+ {
+  "p": "wdw",
+  "r": "Everglazed Donuts & Cold Brew",
+  "where": "Disney Springs - West Side",
+  "items": [
+   "Purple Glazed Ube Donut (vegan)"
+  ],
+  "src": "https://veganpassholder.com/vegan-options/disney-springs/",
+  "seen": "2026-08-11",
+  "confidence": "high",
+  "seasonal": false
+ }
+]

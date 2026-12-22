@@ -1,0 +1,398 @@
+{
+ "updated": "2026-12-22",
+ "note": "Edit this file to add or retire quests. The app reloads it every time it opens. 'auto' quests check themselves off from the ride and food log; ids are the first 8 characters of a themeparks.wiki attraction id. Recommendations never push anything that costs extra; quests here are a checklist you choose from.",
+ "quests": [
+  {
+   "id": "q-mountains",
+   "cat": "rides",
+   "t": "Mountain range",
+   "d": "Space Mountain, Big Thunder, Seven Dwarfs Mine Train and Everest",
+   "auto": {
+    "all": [
+     "b2260923",
+     "de3309ca",
+     "9d4d5229",
+     "64a6915f"
+    ]
+   }
+  },
+  {
+   "id": "q-galaxy",
+   "cat": "rides",
+   "t": "Galactic grand tour",
+   "d": "Rise of the Resistance, Smugglers Run, Star Tours and Cosmic Rewind",
+   "auto": {
+    "all": [
+     "1a2e70d9",
+     "34c4916b",
+     "3b290419",
+     "e3549451"
+    ]
+   }
+  },
+  {
+   "id": "q-haunt",
+   "cat": "rides",
+   "t": "Haunted honeymoon",
+   "d": "Haunted Mansion and Tower of Terror",
+   "auto": {
+    "all": [
+     "2551a77d",
+     "6f6998e8"
+    ]
+   }
+  },
+  {
+   "id": "q-classics",
+   "cat": "rides",
+   "t": "1971 originals",
+   "d": "Haunted Mansion, Pirates, it's a small world and Peter Pan's Flight",
+   "auto": {
+    "all": [
+     "2551a77d",
+     "352feb94",
+     "f5aad2d4",
+     "86a41273"
+    ]
+   }
+  },
+  {
+   "id": "q-wild",
+   "cat": "rides",
+   "t": "Wild side",
+   "d": "Safari, Everest, Flight of Passage and Festival of the Lion King",
+   "auto": {
+    "all": [
+     "32e01181",
+     "64a6915f",
+     "24cf863c",
+     "3a4e0f49"
+    ]
+   }
+  },
+  {
+   "id": "q-launch",
+   "cat": "rides",
+   "t": "Launch party",
+   "d": "TRON, Test Track, Rock 'n' Roller Coaster and Slinky Dog Dash",
+   "auto": {
+    "all": [
+     "5a43d1a7",
+     "37ae57c5",
+     "e516f303",
+     "399aa0a1"
+    ]
+   }
+  },
+  {
+   "id": "q-twilight",
+   "cat": "rides",
+   "t": "Safari at twilight",
+   "d": "Kilimanjaro Safaris: Twilight Tales",
+   "auto": {
+    "any": [
+     "1ab682a3"
+    ]
+   },
+   "season": [
+    11,
+    12,
+    1
+   ]
+  },
+  {
+   "id": "q-4park",
+   "cat": "rides",
+   "t": "Four parks, one day",
+   "d": "Log something in all four parks on the same day",
+   "auto": {
+    "fourPark": true
+   }
+  },
+  {
+   "id": "q-early",
+   "cat": "rides",
+   "t": "Rope drop crew",
+   "d": "Log a ride before 9 AM",
+   "auto": {
+    "before": 9
+   }
+  },
+  {
+   "id": "q-owl",
+   "cat": "rides",
+   "t": "Night owls",
+   "d": "Log a ride after 10 PM",
+   "auto": {
+    "after": 22
+   }
+  },
+  {
+   "id": "q-walkon",
+   "cat": "rides",
+   "t": "Walk-on wizards",
+   "d": "Ride a headliner with a posted wait of 15 minutes or less",
+   "auto": {
+    "walkon": 15
+   }
+  },
+  {
+   "id": "q-beat",
+   "cat": "rides",
+   "t": "Beat the sign",
+   "d": "Wait at least 10 minutes less than the posted time",
+   "auto": {
+    "beat": 10
+   }
+  },
+  {
+   "id": "q-splash",
+   "cat": "rides",
+   "t": "Splash zone",
+   "d": "Tiana's Bayou Adventure or Kali River Rapids",
+   "auto": {
+    "any": [
+     "73cb9445",
+     "d58d9262"
+    ]
+   }
+  },
+  {
+   "id": "q-shows",
+   "cat": "rides",
+   "t": "Show stoppers",
+   "d": "See 5 shows",
+   "auto": {
+    "kindCount": [
+     "show",
+     5
+    ]
+   }
+  },
+  {
+   "id": "q-sky",
+   "cat": "rides",
+   "t": "Sky sparkle",
+   "d": "See 2 nighttime spectaculars",
+   "auto": {
+    "kindCount": [
+     "spectacular",
+     2
+    ]
+   }
+  },
+  {
+   "id": "q-dark",
+   "cat": "rides",
+   "t": "PeopleMover after dark",
+   "d": "Ride the PeopleMover after 6 PM",
+   "auto": {
+    "itemAfter": [
+     "ffcfeaa2",
+     18
+    ]
+   }
+  },
+  {
+   "id": "q-tree",
+   "cat": "rides",
+   "t": "The tree wakes up",
+   "d": "Watch Tree of Life Awakenings",
+   "auto": {
+    "any": [
+     "2a55aee6"
+    ]
+   }
+  },
+  {
+   "id": "q-candle",
+   "cat": "rides",
+   "t": "Candlelight Processional",
+   "d": "The holiday story at EPCOT",
+   "auto": {
+    "any": [
+     "15041177"
+    ]
+   },
+   "season": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "v-dolewhip",
+   "cat": "vegan",
+   "park": "mk",
+   "t": "Dole Whip at Aloha Isle",
+   "d": "The pineapple soft-serve is dairy-free"
+  },
+  {
+   "id": "v-ronto",
+   "cat": "vegan",
+   "park": "hs",
+   "t": "Ronto-less Garden Wrap",
+   "d": "Ronto Roasters, Galaxy's Edge"
+  },
+  {
+   "id": "v-felucian",
+   "cat": "vegan",
+   "park": "hs",
+   "t": "Felucian Garden Spread",
+   "d": "Docking Bay 7, Galaxy's Edge"
+  },
+  {
+   "id": "v-milk",
+   "cat": "vegan",
+   "park": "hs",
+   "t": "Blue or Green Milk",
+   "d": "Milk Stand, Galaxy's Edge. Both are plant-based"
+  },
+  {
+   "id": "v-tofu",
+   "cat": "vegan",
+   "park": "ak",
+   "t": "Satu'li Canteen tofu bowl",
+   "d": "Pandora. Ask for the crispy tofu"
+  },
+  {
+   "id": "v-falafel",
+   "cat": "vegan",
+   "park": "ep",
+   "t": "Falafel in Morocco",
+   "d": "Tangierine Café"
+  },
+  {
+   "id": "v-burger",
+   "cat": "vegan",
+   "t": "Plant-based burger in a park",
+   "d": "Cosmic Ray's (MK) or Connections Eatery (EPCOT)"
+  },
+  {
+   "id": "v-holiday",
+   "cat": "vegan",
+   "park": "ep",
+   "t": "Holiday booth, plant-based",
+   "d": "Festival of the Holidays booths mark plant-based dishes with a green leaf",
+   "season": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "v-new",
+   "cat": "vegan",
+   "t": "A vegan item new to both of you",
+   "d": "Log it from the food button with 'new vegan find' ticked",
+   "auto": {
+    "veganFinds": 1
+   }
+  },
+  {
+   "id": "v-three",
+   "cat": "vegan",
+   "t": "Vegan trifecta",
+   "d": "Three new vegan finds this trip",
+   "auto": {
+    "veganFinds": 3
+   }
+  },
+  {
+   "id": "v-every",
+   "cat": "vegan",
+   "t": "Plant-powered in every park",
+   "d": "A vegan find in all four parks",
+   "auto": {
+    "veganParks": 4
+   }
+  },
+  {
+   "id": "m-castle",
+   "cat": "fun",
+   "park": "mk",
+   "t": "Kiss in front of the castle"
+  },
+  {
+   "id": "m-photo",
+   "cat": "fun",
+   "t": "Get a photo from a PhotoPass photographer",
+   "d": "They'll happily take it on your own phone too"
+  },
+  {
+   "id": "m-ears",
+   "cat": "fun",
+   "t": "Wear ears in a photo together",
+   "d": "Bring your own from home"
+  },
+  {
+   "id": "m-hidden",
+   "cat": "fun",
+   "t": "Spot a Hidden Mickey",
+   "d": "Find one and check it off under Quests",
+   "auto": {
+    "hm": 1
+   }
+  },
+  {
+   "id": "m-wish",
+   "cat": "fun",
+   "park": "mk",
+   "t": "Make a wish at Cinderella's wishing well"
+  },
+  {
+   "id": "m-hello",
+   "cat": "fun",
+   "park": "ep",
+   "t": "Say hello in every World Showcase country",
+   "d": "Eleven pavilions, eleven greetings"
+  },
+  {
+   "id": "m-skyliner",
+   "cat": "fun",
+   "t": "Skyliner at sunset"
+  },
+  {
+   "id": "m-boat",
+   "cat": "fun",
+   "t": "Take a boat somewhere"
+  },
+  {
+   "id": "m-hatbox",
+   "cat": "fun",
+   "t": "Spot the Hatbox Ghost",
+   "d": "Haunted Mansion, in the attic. He blinks.",
+   "park": "mk"
+  },
+  {
+   "id": "m-castmember",
+   "cat": "fun",
+   "t": "Make a cast member laugh"
+  },
+  {
+   "id": "q-hm-10",
+   "cat": "fun",
+   "t": "Mouse detectives",
+   "d": "Spot 10 Hidden Mickeys together (Quests, then Hidden Mickeys)",
+   "auto": {
+    "hm": 10
+   }
+  },
+  {
+   "id": "q-hm-30",
+   "cat": "fun",
+   "t": "Ears everywhere",
+   "d": "Spot 30 Hidden Mickeys across the parks",
+   "auto": {
+    "hm": 30
+   }
+  },
+  {
+   "id": "q-moments",
+   "cat": "fun",
+   "t": "Make some magic",
+   "d": "Do 5 magical moments from the Next tab",
+   "auto": {
+    "moments": 5
+   }
+  }
+ ]
+}
