@@ -332,6 +332,7 @@ async function smartFlow(mk, dismiss, full, errors) {
   console.log('hero in rain:', await name(h0), '| indoor:', !!indoor, '| why:', why.slice(0, 4));
   if (!alerts.some(a => /Rain likely in ~\d+ min/.test(a))) errors.push('smart: no rain alert');
   if (!indoor) errors.push('smart: hero not indoor before rain');
+  if (!why.some(t => /before the rain|out of the rain/.test(t))) errors.push('smart: hero has no rain reason');
   await full(A, 'smart-01-rain');
   // 5. viewing spots for tonight's parade
   const vw = await A.$eval('.spots', e => e.closest('section').querySelector('.sh small').textContent).catch(() => null);

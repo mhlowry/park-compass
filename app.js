@@ -928,9 +928,10 @@ function score(it, c) {
     const rs = c.rain, ahead = (T - now()) / MIN;
     if (rs && !(rs.until != null && ahead >= rs.until)) {
       // minutes until rain from when we'd set off, and how long we'd be outdoors
-      const rin = rs.in - ahead, out = walk + (it.i ? 0 : (wait || 0) + it.d);
-      if (rin <= out + 5) {
-        if (it.i && walk <= Math.max(rin, 3)) { s *= rs.heavy ? 1.45 : 1.35; why.unshift({ t: rin > 0 ? `Inside before the rain (~${Math.round(rin)} min)` : 'Indoors, out of the rain', c: 'g' }); }
+      // rain due during the visit (walk + line + ride), or soon after it
+      const rin = rs.in - ahead, visit = walk + (wait || 0) + it.d;
+      if (rin <= visit + (it.i ? 10 : 5)) {
+        if (it.i && (rin <= 0 || walk <= rin + 2)) { s *= rs.heavy ? 1.45 : 1.35; why.unshift({ t: rin > 0 ? `Inside before the rain (~${Math.round(rin)} min)` : 'Indoors, out of the rain', c: 'g' }); }
         else if (!it.i) { s *= rin > 0 ? 0.65 : rs.heavy ? 0.4 : 0.55; why.unshift({ t: rin > 0 ? `Rain in ~${Math.round(rin)} min` : 'Outdoors in the rain', c: 'w' }); }
       }
     } else if (!rs && w.rain >= 50 && !w.q15ok) { if (it.i) { s *= 1.3; why.push({ t: 'Indoors, rain coming', c: 'g' }); } else s *= 0.75; }
