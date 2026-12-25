@@ -89,7 +89,7 @@ jobs:
           [ "$(date -u +%H)" -lt 6 ] || [ "${{ github.event_name }}" = workflow_dispatch ] || exit 0
           cutoff=$(date -u -d '120 days ago' +%F)
           find history -name '????-??-??.csv' 2>/dev/null | while read -r f; do
-            [ "$(basename "$f" .csv)" \< "$cutoff" ] && rm -v "$f"
+            if [ "$(basename "$f" .csv)" \< "$cutoff" ]; then rm -v "$f"; fi
           done
           du -sh history 2>/dev/null || true
       - name: Save collected history
