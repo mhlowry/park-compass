@@ -193,7 +193,7 @@
   "item": "6fbe6d02",
   "zone": "area",
   "hint": "In the big animal mural that greets you, a wise bird is staring back.",
-  "spot": "In the large animal mural at the Conservation Station entrance, both yellow eyes of an owl contain a classic Mickey.",
+  "spot": "Possibly gone: 2026 reports say these murals were redone for Bluey. In the large animal mural at the Conservation Station entrance, both yellow eyes of an owl contain a classic Mickey.",
   "confidence": "older",
   "src": "https://disneytips.com/10-best-hidden-mickeys-in-disneys-animal-kingdom-in-walt-disney-world/"
  },
@@ -204,7 +204,7 @@
   "item": "6fbe6d02",
   "zone": "area",
   "hint": "In the entrance mural, a big-mouthed animal shows off its teeth. Look below them.",
-  "spot": "In the Conservation Station entrance mural (left wall, bottom row), a side-profile Mickey is on the hippo's lower jaw under the middle tooth.",
+  "spot": "Possibly gone: 2026 reports say these murals were redone for Bluey. In the Conservation Station entrance mural (left wall, bottom row), a side-profile Mickey is on the hippo's lower jaw under the middle tooth.",
   "confidence": "older",
   "src": "https://themouselets.com/where-to-find-100-hidden-mickeys-at-rafikis-planet-watch"
  },
@@ -215,7 +215,7 @@
   "item": "6fbe6d02",
   "zone": "area",
   "hint": "Just inside, check the eyes of a small night-time marsupial on the right-hand mural.",
-  "spot": "On the right side of the wall mural just inside the Conservation Station entrance, an opossum's eye holds a side-profile Mickey.",
+  "spot": "Possibly gone: 2026 reports say these murals were redone for Bluey. On the right side of the wall mural just inside the Conservation Station entrance, an opossum's eye holds a side-profile Mickey.",
   "confidence": "older",
   "src": "https://www.wftv.com/news/hidden-mickeys-disneys-animal-kingdom/165927023/"
  },
@@ -226,7 +226,7 @@
   "item": "6fbe6d02",
   "zone": "area",
   "hint": "On the curving entrance mural, check a winged insect, but not its wings.",
-  "spot": "On the right curving entrance mural, a butterfly's body (not its wings) forms a front-view Mickey.",
+  "spot": "Possibly gone: 2026 reports say these murals were redone for Bluey. On the right curving entrance mural, a butterfly's body (not its wings) forms a front-view Mickey.",
   "confidence": "older",
   "src": "https://www.wftv.com/news/hidden-mickeys-disneys-animal-kingdom/165927023/"
  },
@@ -237,7 +237,7 @@
   "item": "6fbe6d02",
   "zone": "area",
   "hint": "Low on the right mural before the theater, a shiny amphibian has an odd pupil.",
-  "spot": "Near the bottom of the right mural just before Rafiki's theater, a silver frog's left pupil is a side-profile Mickey.",
+  "spot": "Possibly gone: 2026 reports say these murals were redone for Bluey. Near the bottom of the right mural just before Rafiki's theater, a silver frog's left pupil is a side-profile Mickey.",
   "confidence": "older",
   "src": "https://www.wftv.com/news/hidden-mickeys-disneys-animal-kingdom/165927023/"
  },
@@ -457,9 +457,9 @@
   "item": null,
   "zone": "shop",
   "hint": "Near the shop door closest to the Oasis, a busy insect's home is painted on a post.",
-  "spot": "On an orange-and-blue bumblebee honeycomb post near the Oasis-side entrance of Island Mercantile, dots in a lower cell form a classic Mickey.",
+  "spot": "On an orange-and-blue bumblebee honeycomb post near the Oasis-side entrance of Island Mercantile, the dots in one of the red honeycomb cells form a classic Mickey.",
   "confidence": "older",
-  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
+  "src": "https://findmickeys.com/hidden-mickeys/walt-disney-world-resort/animal-kingdom/2020/02/15/animal-kindgom-island-mercantile-shop-hidden-mickey"
  },
  {
   "id": "ak-pizzafari-leopard",
@@ -506,70 +506,26 @@
   "src": "https://findmickeys.com/hidden-mickeys/walt-disney-world-resort/animal-kingdom/2026/04/04/finding-nemo-the-big-blue-and-beyond-hidden-mickey"
  },
  {
-  "id": "ak-ee-yeti-cooking-photo",
-  "p": "ak",
-  "where": "Expedition Everest",
-  "item": "64a6915f",
-  "zone": "queue",
-  "hint": "In the Yeti museum, find the picture of someone cooking. Count the pots.",
-  "spot": "In the Yeti museum section of the queue, the cookware arranged around a man in a cooking picture forms a Mickey.",
-  "confidence": "older",
-  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
- },
- {
   "id": "ak-ee-yeti-doll",
   "p": "ak",
   "where": "Expedition Everest",
   "item": "64a6915f",
   "zone": "queue",
-  "hint": "The museum displays souvenir Yeti figures. One has unusual ears.",
-  "spot": "In the Yeti museum's display cabinet of Yeti dolls and figures, one doll has round Mickey-style ears.",
+  "hint": "In the trekking-shop room just before the Yeti museum, check the top shelf of the cupboard of canned food.",
+  "spot": "In the Tashi's Trek & Tongba Shop room of the queue (just before the Yeti museum), small yeti figures sit on the top shelf of a cupboard of canned goods; one wears black Mickey ears.",
   "confidence": "older",
-  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
+  "src": "https://allears.net/walt-disney-world/wdw-planning/hidden-mickey-alerts/"
  },
  {
   "id": "ak-kali-cart-wheels",
   "p": "ak",
   "where": "Kali River Rapids",
   "item": "d58d9262",
-  "zone": "queue",
-  "hint": "Near the loading dock, look at what's leaning against the cargo.",
-  "spot": "At the Kali River Rapids loading area, cart wheels leaning against a crate form a classic Mickey.",
-  "confidence": "older",
-  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
- },
- {
-  "id": "ak-mjt-necklace",
-  "p": "ak",
-  "where": "Maharajah Jungle Trek",
-  "item": "1a8ea967",
-  "zone": "trail",
-  "hint": "At the carved men near the aviary, the middle figure's jewelry hides another one.",
-  "spot": "On the same relief carvings before the aviary, the beads of the middle figure's necklace form an upside-down Mickey.",
-  "confidence": "older",
-  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
- },
- {
-  "id": "ak-mjt-mural-pots",
-  "p": "ak",
-  "where": "Maharajah Jungle Trek",
-  "item": "1a8ea967",
-  "zone": "trail",
-  "hint": "Look for painted cookware in the trek's murals. Flip your view.",
-  "spot": "In one of the Maharajah Jungle Trek murals, painted pots and pans are arranged as an upside-down Mickey.",
-  "confidence": "older",
-  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
- },
- {
-  "id": "ak-gf-pinholes",
-  "p": "ak",
-  "where": "Gorilla Falls Exploration Trail",
-  "item": "e7976e25",
-  "zone": "trail",
-  "hint": "In the burrowing-rodent exhibit, notice how daylight sneaks in from above.",
-  "spot": "In the research building's naked mole rat habitat, light through pinholes in the roof can form a Mickey.",
-  "confidence": "older",
-  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
+  "zone": "ride",
+  "hint": "Right after you sit down in the raft, glance across the water at the junk piled by the dock.",
+  "spot": "Just after boarding, across the water: a big spoked wheel leaning behind a green crate is the head, and two small rusty valve wheels on top of the crate are the ears.",
+  "confidence": "recent",
+  "src": "https://findmickeys.com/hidden-mickeys/walt-disney-world-resort/animal-kingdom/2026/03/07/kali-river-rapids-hidden-mickey"
  },
  {
   "id": "ak-gf-case-reflection",
@@ -591,7 +547,7 @@
   "hint": "After the safari, check the refreshment cart along the exit walkway.",
   "spot": "On the drinks cart along the Kilimanjaro Safaris exit path, small ceramic discs form a classic Mickey (carts can move).",
   "confidence": "older",
-  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
+  "src": "https://allears.net/2014/03/01/searching-for-hidden-mickeys-in-africa-disneys-animal-kingdom/"
  },
  {
   "id": "ak-fop-lab-drawing",
@@ -605,24 +561,134 @@
   "src": "https://mymagictrip.app/guides/hidden-mickeys/"
  },
  {
-  "id": "ak-navi-ll-light",
-  "p": "ak",
-  "where": "Na'vi River Journey",
-  "item": "7a5af3b7",
-  "zone": "queue",
-  "hint": "In the Lightning Lane queue, count the light fixtures on your left.",
-  "spot": "In the Na'vi River Journey Lightning Lane queue, the fourth light fixture on the left has a Mickey-shaped outline.",
-  "confidence": "older",
-  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
- },
- {
   "id": "ak-windtraders-weave",
   "p": "ak",
   "where": "Windtraders",
   "item": null,
   "zone": "shop",
-  "hint": "In Pandora's shop, look at the woven Na'vi-style decorations. Flip it.",
-  "spot": "On a woven decoration in Windtraders, red and green weaving forms an upside-down Mickey.",
+  "hint": "Look up at the woven hangings near a staff-only door. Mind the colors.",
+  "spot": "On a woven ceiling decoration near a cast-member door in Windtraders, one red and two green woven circles form an upside-down Mickey (red is an ear).",
+  "confidence": "older",
+  "src": "https://allears.net/2018/04/04/possible-hidden-mickeys-in-pandora-the-world-of-avatar-disneys-animal-kingdom/"
+ },
+ {
+  "id": "ak-tol-front-moss",
+  "p": "ak",
+  "where": "Tree of Life",
+  "item": "bc1ffa86",
+  "zone": "trail",
+  "hint": "From the bridge into Discovery Island, scan the front of the trunk low down, near a horned grazer.",
+  "spot": "On the front of the trunk (the side facing the Oasis bridge), low and right of center beside the buffalo carving, a dark patch of moss forms a classic Mickey.",
+  "confidence": "recent",
+  "src": "https://www.disneydining.com/best-hidden-mickeys-in-walt-disney-worlds-animal-kingdom/"
+ },
+ {
+  "id": "ak-tol-octopus",
+  "p": "ak",
+  "where": "Tree of Life",
+  "item": "bc1ffa86",
+  "zone": "trail",
+  "hint": "Near the tortoises behind the tree, find a sea creature carved on a tall root. Count its suckers.",
+  "spot": "On the back side of the tree, on the inner face of a large vertical root left of the Galapagos tortoise area, three round suction cups on an octopus tentacle form a classic Mickey.",
+  "confidence": "older",
+  "src": "https://allears.net/2018/02/05/hidden-mickeys-in-disneys-animal-kingdom-4/"
+ },
+ {
+  "id": "ak-ee-handrail",
+  "p": "ak",
+  "where": "Expedition Everest",
+  "item": "64a6915f",
+  "zone": "queue",
+  "hint": "In the Yeti museum, after the book display, run your eyes along the wooden rail where hands rest.",
+  "spot": "Inside the Yeti museum, just past the snowy Yeti book display, a small classic Mickey is scratched into the top end of a wooden handrail at hand height.",
+  "confidence": "older",
+  "src": "https://allears.net/november-2009-walt-disney-world-bits-and-bites/"
+ },
+ {
+  "id": "ak-ee-carved-bracket",
+  "p": "ak",
+  "where": "Expedition Everest",
+  "item": "64a6915f",
+  "zone": "queue",
+  "hint": "In the covered outdoor queue, look up where the blue-painted carvings meet the wooden posts.",
+  "spot": "In the covered outdoor queue, on a blue-painted carved bracket where a beam meets a wooden post, the center swirl ornament curls into a Mickey head with two ears.",
+  "confidence": "older",
+  "src": "https://findmickeys.com/hidden-mickeys/walt-disney-world-resort/animal-kingdom/2020/03/20/animal-kindgom-expedition-everest-hidden-mickey"
+ },
+ {
+  "id": "ak-entrance-booth-right",
+  "p": "ak",
+  "where": "Park entrance – ticket booths",
+  "item": null,
+  "zone": "area",
+  "hint": "Walking up to the turnstiles, study the stonework on the corner of the booth farthest right.",
+  "spot": "Facing the entrance turnstiles, rocks set into the right-hand corner wall of the right-most ticket booth form a classic Mickey.",
+  "confidence": "older",
+  "src": "https://allears.net/may-2007-walt-disney-world-bits-and-bites/"
+ },
+ {
+  "id": "ak-entrance-booth-left",
+  "p": "ak",
+  "where": "Park entrance – ticket booths",
+  "item": null,
+  "zone": "area",
+  "hint": "Now try the booth farthest left. Look low, near the ground.",
+  "spot": "Near the ground toward the front of the left side of the left-most ticket booth, rocks in the wall form another classic Mickey.",
+  "confidence": "older",
+  "src": "https://allears.net/may-2007-walt-disney-world-bits-and-bites/"
+ },
+ {
+  "id": "ak-africa-camera",
+  "p": "ak",
+  "where": "Africa – near the Donald Duck meet spot",
+  "item": null,
+  "zone": "area",
+  "hint": "After meeting Donald in Africa, peek through the railing at the old film gear. Stand just right.",
+  "spot": "Behind a railing near Donald's Africa meet spot, a vintage movie camera on a wooden trunk: its two round reel housings are the ears and the big front lens is the head, seen head-on.",
+  "confidence": "recent",
+  "src": "https://findmickeys.com/hidden-mickeys/walt-disney-world-resort/animal-kingdom/2026/05/10/focus-your-lens-on-this-hidden-mickey"
+ },
+ {
+  "id": "ak-ee-yeti-cooking-photo",
+  "p": "ak",
+  "where": "Expedition Everest",
+  "item": "64a6915f",
+  "zone": "queue",
+  "hint": "In the Yeti museum, find the picture of someone cooking. Count the pots.",
+  "spot": "Unconfirmed (one fan guide only). In the Yeti museum section of the queue, the cookware arranged around a man in a cooking picture forms a Mickey.",
+  "confidence": "older",
+  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
+ },
+ {
+  "id": "ak-mjt-necklace",
+  "p": "ak",
+  "where": "Maharajah Jungle Trek",
+  "item": "1a8ea967",
+  "zone": "trail",
+  "hint": "At the carved men near the aviary, the middle figure's jewelry hides another one.",
+  "spot": "Unconfirmed (one fan guide only). On the same relief carvings before the aviary, the beads of the middle figure's necklace form an upside-down Mickey.",
+  "confidence": "older",
+  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
+ },
+ {
+  "id": "ak-mjt-mural-pots",
+  "p": "ak",
+  "where": "Maharajah Jungle Trek",
+  "item": "1a8ea967",
+  "zone": "trail",
+  "hint": "Look for painted cookware in the trek's murals. Flip your view.",
+  "spot": "Unconfirmed (one fan guide only). In one of the Maharajah Jungle Trek murals, painted pots and pans are arranged as an upside-down Mickey.",
+  "confidence": "older",
+  "src": "https://mymagictrip.app/guides/hidden-mickeys/"
+ },
+ {
+  "id": "ak-gf-pinholes",
+  "p": "ak",
+  "where": "Gorilla Falls Exploration Trail",
+  "item": "e7976e25",
+  "zone": "trail",
+  "hint": "In the burrowing-rodent exhibit, notice how daylight sneaks in from above.",
+  "spot": "Unconfirmed (one fan guide only). In the research building's naked mole rat habitat, light through pinholes in the roof can form a Mickey.",
   "confidence": "older",
   "src": "https://mymagictrip.app/guides/hidden-mickeys/"
  }

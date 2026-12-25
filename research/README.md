@@ -10,6 +10,25 @@ is the raw material they are built from.
 | `model.json` (wait-time predictions) | ride wait history | see `research/analysis.md` |
 | `quests.json` | edited by hand | |
 
+## Hidden Mickeys (second pass, Dec 25 2026: 284 entries)
+
+The second pass added 34 entries and confirmed or sharpened about 20 more. The
+free sources are close to exhausted: most new finds now need either
+hiddenmickeyguide.com or AllEars (Steve Barrett), which block automated
+fetching, or a visit. Entries only visible from a paid Lightning Lane line are
+left out. Carousel of Progress is skipped until it reopens (late May 2027);
+the Conservation Station murals are flagged "Possibly gone" after the 2026
+Bluey makeover; five Animal Kingdom entries from a single fan guide are kept
+but labeled "Unconfirmed".
+Still open per park: MK (TRON, Be Our Guest dining rooms, Town Square Theater,
+Emporium, Mad Tea Party, Liberty Tree Tavern, Princess Fairytale Hall,
+Cinderella's Royal Table, Tiana's queue); EPCOT (Awesome Planet, the films,
+ImageWorks, Norway beyond Frozen, World Showcase shop interiors, Test Track
+since 2025; the Northwest Mercantile fish may be gone); HS (the theaters,
+Walt Disney Presents, Docking Bay 7, Oga's, Savi's, more of Rise); AK (the
+Oasis, Harambe beyond the market, Asia restaurants and shops, Satu'li, Tiffins,
+Flame Tree, Adventurers Outpost).
+
 ## Hidden Mickeys (v1: first pass, Dec 2026)
 
 Each entry is `{id, p, where, item, zone, hint, spot, confidence, src}`.

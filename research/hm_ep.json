@@ -424,7 +424,7 @@
   "item": "67612787",
   "zone": "area",
   "hint": "While waiting to meet the characters, study the flower artwork.",
-  "spot": "On the floral backdrop in the CommuniCore Hall character meet room, three pink flowers are grouped into a classic Mickey.",
+  "spot": "On the floral backdrop in the CommuniCore Hall meet room, three pink flowers form a classic Mickey, on the right side near the painted Imagination pavilion.",
   "confidence": "recent",
   "src": "https://findmickeys.com/hidden-mickeys/walt-disney-world-resort/epcot/2026/04/04/communicore-hall-hidden-mickey"
  },
@@ -810,7 +810,7 @@
   "zone": "shop",
   "hint": "Look up at the props hanging around the shop. One fish is extra spotty.",
   "spot": "Among the props overhead in the Northwest Mercantile, one spotted fish has a group of spots on its back forming a classic Mickey.",
-  "confidence": "recent",
+  "confidence": "older",
   "src": "https://www.disneydining.com/hidden-mickeys-in-epcot-ck1/"
  },
  {
@@ -933,5 +933,49 @@
   "spot": "In the Connections Eatery mural, several painted cacti are shaped like Mickey heads.",
   "confidence": "older",
   "src": "https://www.disneyfoodblog.com/2022/04/21/review-of-the-new-connections-eatery-restaurant-in-epcot/"
+ },
+ {
+  "id": "ep-se-fruit-bowl",
+  "p": "ep",
+  "where": "Spaceship Earth",
+  "item": "480fde8f",
+  "zone": "ride",
+  "hint": "In the Renaissance scene, the artists' work isn't all paint and marble. Check the still life.",
+  "spot": "In the Renaissance (15th-century) scene, a painting of a bowl of fruit has three pieces of fruit grouped into a classic Mickey.",
+  "confidence": "recent",
+  "src": "https://findmickeys.com/hidden-mickeys/walt-disney-world-resort/epcot/2026/03/01/spaceship-earth-hidden-mickey-art"
+ },
+ {
+  "id": "ep-se-mainframe",
+  "p": "ep",
+  "where": "Spaceship Earth",
+  "item": "480fde8f",
+  "zone": "ride",
+  "hint": "In the giant 1960s computer room, scan the control panels. It took one fan many rides.",
+  "spot": "In the two-story 1960s mainframe computer room, a Mickey is tucked into the details of one of the consoles. A cast member tip; exact console not published.",
+  "confidence": "recent",
+  "src": "https://findmickeys.com/hidden-mickeys/walt-disney-world-resort/epcot/2026/03/31/finally-caught-the-elusive-spaceship-earth-hidden-mickey"
+ },
+ {
+  "id": "ep-gft-platform-tiles",
+  "p": "ep",
+  "where": "Gran Fiesta Tour Starring The Three Caballeros",
+  "item": "22f48b73",
+  "zone": "ride",
+  "hint": "In the last scene, look down rather than up. A phone camera helps.",
+  "spot": "In the final scene (by the big map of Mexico), small Mickeys are set into the tiles along the platform base on the left of the boat. They show up best in a photo.",
+  "confidence": "older",
+  "src": "https://www.themouseforless.com/walt-disney-world/parks/epcot-park/gran-fiesta-tour-starring-the-three-caballeros/"
+ },
+ {
+  "id": "ep-seas-clam-floor",
+  "p": "ep",
+  "where": "The Seas with Nemo & Friends",
+  "item": "fb076275",
+  "zone": "ride",
+  "hint": "Once you're in your clamobile, peek over the side before you go.",
+  "spot": "After boarding, look down over the left side of your clamobile at the bottom platform of the vehicle for a Mickey image.",
+  "confidence": "older",
+  "src": "https://allears.net/blogs/stevebarrett/2017/08/ready_hidden_mickeys_around_wa_1.html"
  }
 ]
