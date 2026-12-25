@@ -174,18 +174,27 @@ TouringPlans) is slightly worse in every row, so pooling helps.
 * `tools/collect_waits.py history --history-days N` writes ThemeParks.wiki's complete change
   log to `history/changes/YYYY-MM-DD.csv`. It was tested with `--from-json` and with the
   network. Without a key it reaches the last 7 days. Set the repository secret
-  `THEMEPARKS_API_KEY` to a free key for 30 days.
+  `THEMEPARKS_API_KEY` to a free key for 30 days. `--fill-days N` also fetches any of the
+  last N days that has no file, or was saved before the day ended. Days where all four
+  parks answered after the day was over are listed in `history/changes/.complete` and
+  aren't fetched again.
 * `.github/workflows/waits.yml`:
   * Every 10 min it takes a snapshot.
-  * Every 6 h it backfills 2 days of change log, or 7 when the cache is empty. It then
+  * Every 6 h it backfills the last 2 days of change log plus any gap in the last 7
+    (`--history-days 2 --fill-days 7`). GitHub runs the 10-minute and 6-hour schedules far
+    less often than asked on a small repo (about 6 runs a day in the first week), so
+    the gap filling is what keeps the history complete. It then
     rebuilds `model.json` with validation over the last 14 days and commits it to main only
     if the model changed.
   * Raw CSVs live in the Actions cache only. Each run restores the newest
     `waits-history-*` entry and saves a new one. Once a day, CSVs older than 120 days are
     pruned, which keeps the cache to roughly 100–150 MB raw.
   * **GitHub evicts cache entries after 7 days without use.** If the workflow stops for a
-    week, collection starts over. The first analyze run then backfills the 7 days (or 30
+    week, collection starts over, and the next analyze run backfills the 7 days (or 30
     with a key) that ThemeParks.wiki serves.
+  * Lost so far: Dec 14–18, 2026. The first workflow run found a tiny cache left by one
+    snapshot run and fetched only 2 days, before gap filling existed. Dec 19 onward is
+    in the cache.
   * The TouringPlans files are downloaded once into their own cache
     (`touringplans-2015-2021-v1`) and are not republished.
 

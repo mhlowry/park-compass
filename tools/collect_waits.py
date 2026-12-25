@@ -17,7 +17,7 @@ Two ways to collect, both writing the same compact CSV rows
    history/YYYY-MM-DD.csv (the park-local, America/New_York, day).
 
 2. Change log from the /history API
-       python3 tools/collect_waits.py history --history-days 2
+       python3 tools/collect_waits.py history --history-days 2 --fill-days 7
    writes history/changes/YYYY-MM-DD.csv: every status or standby-wait change
    ThemeParks.wiki recorded that day for all four parks (one row per change, plus
    the state at local midnight). This is complete even when GitHub skips
@@ -155,8 +155,25 @@ def change_rows(doc):
     return rows
 
 
-def history(out, days, files):
-    by_day = {}
+def count_rows(path):
+    try:
+        with open(path) as f:
+            return max(0, sum(1 for _ in f) - 1)
+    except OSError:
+        return 0
+
+
+def history(out, days, files, fill=0):
+    """Fetch the change log for the last `days` park days, plus any day of the
+    last `fill` days that is missing or was saved before it ended (GitHub skips
+    scheduled runs, so a fixed window alone leaves holes)."""
+    by_day, complete = {}, set()
+    done_path = os.path.join(out, "changes", ".complete")
+    try:
+        with open(done_path) as f:
+            done = set(f.read().split())
+    except OSError:
+        done = set()
     if files:
         for fn in files:
             with open(fn) as f:
@@ -165,33 +182,53 @@ def history(out, days, files):
             by_day.setdefault(day, []).extend(change_rows(doc))
     else:
         today = dt.datetime.now(ET).date()
-        for n in range(days - 1, -1, -1):
+        want = []
+        for n in range(max(days, fill) - 1, -1, -1):
             day = (today - dt.timedelta(days=n)).isoformat()
+            if n < days or day not in done:
+                want.append(day)
+        print("change log days:", " ".join(want))
+        for day in want:
+            ok = 0
             for k, pid in PARKS.items():
                 try:
                     doc = get_json(f"{API}{pid}/history?date={day}")
                 except RuntimeError as e:
                     print("warn:", e, file=sys.stderr)
                     continue
-                by_day.setdefault(day, []).extend(change_rows(doc))
+                rows = change_rows(doc)
+                ok += bool(rows)
+                by_day.setdefault(day, []).extend(rows)
                 time.sleep(3)
+            # a past day with all four parks answered won't change again
+            if ok == len(PARKS) and day < today.isoformat():
+                complete.add(day)
     for day, rows in sorted(by_day.items()):
         if not rows:
             continue
         rows.sort(key=lambda r: (r[1], r[0]))
         path = os.path.join(out, "changes", day + ".csv")
+        had = count_rows(path)
+        if len(rows) < had and day not in complete:
+            print(f"{path}: kept {had} rows (fetch gave only {len(rows)})")
+            continue
         write_rows(path, rows, append=False)
-        print(f"{path}: {len(rows)} rows")
+        print(f"{path}: {len(rows)} rows" + (" (complete)" if day in complete else ""))
+    if complete - done:
+        os.makedirs(os.path.dirname(done_path), exist_ok=True)
+        with open(done_path, "w") as f:
+            f.write("\n".join(sorted(done | complete)) + "\n")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out", nargs="?", default="history", help="output directory (default: history)")
     ap.add_argument("--history-days", type=int, default=0, help="fetch the change log for the last N park days")
+    ap.add_argument("--fill-days", type=int, default=0, help="also fetch any of the last N days that is missing or incomplete")
     ap.add_argument("--from-json", nargs="+", help="convert saved park /history JSON files instead of fetching")
     a = ap.parse_args()
-    if a.history_days or a.from_json:
-        history(a.out, max(1, a.history_days), a.from_json)
+    if a.history_days or a.fill_days or a.from_json:
+        history(a.out, max(1, a.history_days), a.from_json, a.fill_days)
     else:
         live(a.out)
 

@@ -81,9 +81,9 @@ jobs:
       - name: Backfill the ThemeParks.wiki change log
         continue-on-error: true
         run: |
-          days=2
-          [ -z "${{ steps.hist.outputs.cache-matched-key }}" ] && days=7   # starting over: take all the API allows
-          python3 tools/collect_waits.py history --history-days "$days"
+          # the last 2 days always, plus any of the last 7 (all the API serves
+          # without a key) that is missing or was saved before it ended
+          python3 tools/collect_waits.py history --history-days 2 --fill-days 7
       - name: Prune CSVs older than 120 days (once a day)
         run: |
           [ "$(date -u +%H)" -lt 6 ] || [ "${{ github.event_name }}" = workflow_dispatch ] || exit 0
