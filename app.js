@@ -2,7 +2,7 @@
  *
  * Plain script, no build step. Pieces, in order:
  *   constants and helpers, the local store, the shared event log and its fold,
- *   encrypted sync through ntfy.sh, live data (themeparks.wiki, Open-Meteo,
+ *   encrypted sync through public Nostr relays, live data (themeparks.wiki, Open-Meteo,
  *   updates.json, quests.json), the recommendation engine, the views, the
  *   sheets (forms), onboarding, and start-up.
  *
@@ -24,7 +24,10 @@ const PARK = {
   ak: { id: '1c84a229-8862-4648-9c71-378ddd2c7693', name: 'Animal Kingdom', short: 'AK', c: '#34c77b', gate: [28.3572, -81.5900] },
 };
 const API = 'https://api.themeparks.wiki/v1/entity/';
-const NTFY = 'https://ntfy.sh';
+// Public Nostr relays carry the two phones' encrypted messages. Any one of
+// them is enough; each phone publishes to all and reads from all.
+const RELAYS = ['wss://nos.lol', 'wss://relay.primal.net', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://relay.snort.social', 'wss://relay.damus.io'];
+const NKIND = 30078; // NIP-78: arbitrary app data
 const WX = 'https://api.open-meteo.com/v1/forecast?latitude=28.385&longitude=-81.564&hourly=temperature_2m,precipitation_probability&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York&daily=sunset&forecast_days=2';
 const MIN = 60000, HR = 3600000;
 const KINDS = new Set(['name', 'log', 'edit', 'unlog', 'pref', 'rate', 'plan', 'unplan', 'loc', 'trip', 'line', 'unline', 'skip', 'quest', 'qadd', 'qdel', 'hm']);
@@ -167,10 +170,16 @@ const cat = it => it.k === 'ride' && it.t >= 2 ? 'thrill' : it.k;
 const logsList = () => [...S.logs.values()].sort((a, b) => (b.at || b.t) - (a.at || a.t));
 const dayOf = l => et(l.at || l.t).date;
 
-// ---------- sync: encrypted messages through ntfy.sh ----------
+// ---------- sync: encrypted messages through public Nostr relays ----------
 // The trip code never leaves the phones except inside the invite link. The
-// relay sees a topic name derived from it and AES-GCM ciphertext.
-let KEY = null, TOPIC = null, es = null, syncState = 'off', syncNote = '', flushTimer = null, flushing = false, pollTimer = null;
+// relays see a topic tag derived from it and AES-GCM ciphertext, signed with a
+// throwaway key each phone makes for itself. (ntfy.sh, used before, now
+// refuses posts from web pages.)
+let KEY = null, TOPIC = null, syncState = 'off', syncNote = '', flushTimer = null, flushing = false;
+let SECP = null, NSK = null, NPK = null, kicked = false;
+const socks = new Map(), seenEv = new Set(), okWait = new Map();
+const hex = u8 => Array.from(u8, b => b.toString(16).padStart(2, '0')).join('');
+const unhex = h => Uint8Array.from(h.match(/../g) || [], x => parseInt(x, 16));
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -184,7 +193,14 @@ async function initSync() {
   const k = await crypto.subtle.digest('SHA-256', enc.encode('park-compass-key:' + st.trip.code));
   KEY = await crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['encrypt', 'decrypt']);
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('park-compass-topic:' + st.trip.code)));
-  TOPIC = 'pc_' + Array.from(h.slice(0, 14), b => b.toString(16).padStart(2, '0')).join('');
+  TOPIC = 'pc_' + hex(h.slice(0, 14));
+  try {
+    SECP = SECP || await import('./vendor/secp256k1.js');
+    if (!/^[0-9a-f]{64}$/.test(st.dev.nk || '')) { st.dev.nk = hex(SECP.utils.randomSecretKey()); save(); }
+    NSK = unhex(st.dev.nk); NPK = hex(SECP.schnorr.getPublicKey(NSK));
+  } catch { syncState = 'off'; syncNote = 'This browser is too old to sync.'; renderStatus(); return; }
+  // first run on the Nostr relays: resend everything and read from the start
+  if (st.relay !== 'nostr') { st.relay = 'nostr'; st.lastTime = 0; st.lastBundle = 0; save(); }
   connect();
 }
 async function seal(obj) {
@@ -203,15 +219,14 @@ async function unseal(str) {
   if (all[0] === 1) pt = await gz(pt, 'd');
   return JSON.parse(dec.decode(pt));
 }
-// Messages must stay under ntfy's 4 KB body limit after compression,
-// encryption and base64.
+// Keep each message well under what public relays accept (64 KB is common).
 async function packs(evs, extra) {
   const out = [];
   let cur = [];
   for (const e of evs) {
     cur.push(e);
     const body = await seal({ v: 1, ...extra, e: cur });
-    if (body.length > 3800) {
+    if (body.length > 12000) {
       if (cur.length === 1) { cur = []; continue; } // one oversized event: drop from sync
       cur.pop(); out.push(await seal({ v: 1, ...extra, e: cur })); cur = [e];
     }
@@ -219,10 +234,29 @@ async function packs(evs, extra) {
   if (cur.length) out.push(await seal({ v: 1, ...extra, e: cur }));
   return out;
 }
+async function signEv(content) {
+  const t = Math.floor(now() / 1000);
+  const ev = { pubkey: NPK, created_at: t, kind: NKIND, content,
+    tags: [['d', TOPIC + ':' + uid(10)], ['t', TOPIC], ['expiration', String(t + 45 * 86400)]] };
+  const id = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(JSON.stringify([0, ev.pubkey, ev.created_at, ev.kind, ev.tags, ev.content]))));
+  ev.id = hex(id);
+  ev.sig = hex(await SECP.schnorr.signAsync(id, NSK));
+  return ev;
+}
+// Sent once any relay confirms it; the others get it too.
 async function post(body) {
-  const r = await fetch(`${NTFY}/${TOPIC}`, { method: 'POST', body, headers: { 'X-Cache': 'yes' } });
-  if (r.status === 429) { syncState = 'limit'; syncNote = 'The free sync relay is busy; retrying soon.'; throw new Error('429'); }
-  if (!r.ok) throw new Error(String(r.status));
+  const open = [...socks.values()].filter(s => s.ws.readyState === 1);
+  if (!open.length) throw new Error('no relay');
+  const ev = await signEv(body);
+  seenEv.add(ev.id);
+  try {
+    await new Promise((res, rej) => {
+      let left = open.length;
+      const t = setTimeout(() => rej(new Error('timeout')), 12000);
+      okWait.set(ev.id, good => { if (good) { clearTimeout(t); res(); } else if (--left <= 0) { clearTimeout(t); rej(new Error('refused')); } });
+      for (const s of open) { try { s.ws.send(JSON.stringify(['EVENT', ev])); } catch { left--; } }
+    });
+  } finally { okWait.delete(ev.id); }
 }
 function queueFlush(ms = 1500) { clearTimeout(flushTimer); flushTimer = setTimeout(flush, ms); }
 async function flush() {
@@ -238,11 +272,11 @@ async function flush() {
   } catch { queueFlush(30000); }
   finally { flushing = false; renderStatus(); if (st.outbox.length) queueFlush(3000); }
 }
-// Every 8 hours, or when the other phone says hello, resend everything so a
-// phone that was off longer than the relay's 12-hour memory catches up.
+// Once a day, or when the other phone says hello, resend everything, so a
+// phone that missed messages (or a relay that dropped them) catches up.
 async function bundle(force) {
   if (!KEY || !navigator.onLine || !st.events.length) return;
-  if (!force && now() - st.lastBundle < 8 * HR) return;
+  if (!force && now() - st.lastBundle < 24 * HR) return;
   if (force && now() - st.lastBundle < 2 * MIN) return;
   st.lastBundle = now(); save();
   try { for (const body of await packs(st.events, { b: 1 })) { await post(body); await new Promise(r => setTimeout(r, 300)); } } catch { /* next time */ }
@@ -263,31 +297,59 @@ async function onMsg(m) {
   if (Array.isArray(body.e)) ingest(body.e, true);
   save();
 }
-function since() { return st.lastTime ? String(st.lastTime - 5) : 'all'; }
-async function poll() {
-  if (!TOPIC || !navigator.onLine) return;
-  try {
-    const r = await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=${since()}`, { cache: 'no-store' });
-    if (!r.ok) throw new Error(r.status);
-    const lines = (await r.text()).split('\n').filter(Boolean);
-    for (const ln of lines) { try { await onMsg(JSON.parse(ln)); } catch { /* skip */ } }
-    if (syncState !== 'live') syncState = 'ok';
-  } catch { syncState = navigator.onLine ? 'retry' : 'offline'; }
+function liveNow() { return [...socks.values()].some(s => s.ws.readyState === 1 && s.eose); }
+function syncStatus() {
+  syncState = liveNow() ? 'live' : !navigator.onLine ? 'offline' : [...socks.values()].some(s => s.ws.readyState === 1) ? 'connecting' : 'retry';
   renderStatus();
 }
+// Runs once per connect, after the first relay has sent what it has stored.
+function kickoff() {
+  if (kicked) return;
+  kicked = true;
+  bundle(false);
+  if (st.events.length < 3 || now() - (st.lastTime || 0) * 1000 > 10 * HR) hello();
+  flush();
+}
+function openRelay(url) {
+  const old = socks.get(url);
+  if (old && old.ws.readyState <= 1) return;
+  const s = { ws: null, eose: false, tries: old ? old.tries : 0, timer: null };
+  try { s.ws = new WebSocket(url); } catch { return; }
+  socks.set(url, s);
+  s.ws.onopen = () => {
+    s.tries = 0;
+    const f = { kinds: [NKIND], '#t': [TOPIC], limit: 2000 };
+    if (st.lastTime) f.since = st.lastTime - 300;
+    s.ws.send(JSON.stringify(['REQ', 'pc', f]));
+    syncStatus();
+  };
+  s.ws.onmessage = m => {
+    let d; try { d = JSON.parse(m.data); } catch { return; }
+    if (d[0] === 'EVENT' && d[2] && typeof d[2].content === 'string') {
+      const ev = d[2];
+      if (seenEv.has(ev.id) || ev.kind !== NKIND) return;
+      seenEv.add(ev.id);
+      onMsg({ event: 'message', message: ev.content, time: ev.created_at });
+    } else if (d[0] === 'OK') okWait.get(d[1])?.(d[2] === true);
+    else if (d[0] === 'EOSE') { s.eose = true; syncStatus(); kickoff(); }
+  };
+  s.ws.onerror = () => {};
+  s.ws.onclose = () => {
+    s.eose = false; syncStatus();
+    if (!TOPIC) return;
+    s.tries++;
+    clearTimeout(s.timer);
+    s.timer = setTimeout(() => { if (document.visibilityState === 'visible') openRelay(url); }, Math.min(60000, 3000 * 2 ** Math.min(s.tries, 5)));
+  };
+}
 function connect() {
-  if (!TOPIC) return;
-  try { es?.close(); } catch { /* ignore */ }
-  es = null;
-  poll().then(() => { bundle(false); if (st.events.length < 3 || now() - (st.lastTime || 0) * 1000 > 10 * HR) hello(); flush(); });
-  if ('EventSource' in window) {
-    es = new EventSource(`${NTFY}/${TOPIC}/sse?since=${since()}`);
-    es.onopen = () => { syncState = 'live'; renderStatus(); };
-    es.onerror = () => { syncState = navigator.onLine ? 'retry' : 'offline'; renderStatus(); };
-    es.onmessage = ev => { try { onMsg(JSON.parse(ev.data)); } catch { /* ignore */ } };
-  }
-  clearInterval(pollTimer);
-  pollTimer = setInterval(() => { if (document.visibilityState === 'visible' && syncState !== 'live') poll(); }, 30000);
+  if (!TOPIC || !NSK) return;
+  kicked = liveNow();
+  for (const url of RELAYS) openRelay(url);
+  if (kicked) { flush(); bundle(false); }
+  syncStatus();
+  // if no relay has answered in 15 s, still send what's waiting
+  setTimeout(() => { if (!kicked && [...socks.values()].some(s => s.ws.readyState === 1)) kickoff(); }, 15000);
 }
 
 // ---------- live data ----------
@@ -1605,7 +1667,7 @@ function settingsSheet() {
     <h3 style="margin-top:26px">Invite & sync</h3>
     <p class="help">Send this link to ${esc(nm(other(st.me)))} (text it or show the QR code). It opens the same trip on their phone, no account needed. Anyone with the link can join, so keep it between you two.</p>
     <div class="acts" style="margin-top:8px"><button class="btn tl" data-a="copy" data-v="${esc(link)}">Copy invite link</button></div><div class="qr" id="qr"></div>
-    <p class="help">Sync: ${esc({ live: 'connected live', ok: 'working', retry: 'reconnecting', offline: 'offline, will catch up', limit: 'relay busy, retrying', connecting: 'connecting', off: 'off' }[syncState] || syncState)}. ${st.outbox.length ? `${st.outbox.length} change(s) waiting to send.` : 'Everything sent.'} ${syncNote ? esc(syncNote) : ''} Data is encrypted with your trip code and relayed by ntfy.sh. Each phone keeps a full copy.</p>
+    <p class="help">Sync: ${esc({ live: 'connected live', ok: 'working', retry: 'reconnecting', offline: 'offline, will catch up', limit: 'relay busy, retrying', connecting: 'connecting', off: 'off' }[syncState] || syncState)}. ${st.outbox.length ? `${st.outbox.length} change(s) waiting to send.` : 'Everything sent.'} ${syncNote ? esc(syncNote) : ''} Data is encrypted with your trip code and passed between your phones through public Nostr relays, which only ever see scrambled text. Each phone keeps a full copy.</p>
     <div class="acts"><button class="btn s" data-a="sync">Sync now</button><button class="btn s" data-a="backup">Copy a backup</button><button class="btn s" data-a="restore">Restore a backup</button></div>
     <p class="help" style="margin-top:18px">Live waits and schedules: ThemeParks.wiki · Weather: Open-Meteo${st.model?.source ? ` · Wait predictions: ${esc(st.model.source)}` : ''} · Not affiliated with Disney.</p>`, { kind: 'settings' });
   setTimeout(() => { try { if (window.QRCode) new QRCode($('#qr'), { text: link, width: 168, height: 168 }); else $('#qr').remove(); } catch { /* ignore */ } }, 30);
@@ -1941,7 +2003,7 @@ $('#scrim').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 addEventListener('hashchange', () => { if (parseJoin() && !st.trip) { delete $('#app').dataset.onb; renderWelcome(); } else if (parseJoin() && st.trip && parseJoin().code !== st.trip.code) toast('You already have a trip on this phone. Settings → backup first, then clear it to join another.'); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { refreshLive(); refreshWx(); if (TOPIC) { connect(); } render(); } });
-addEventListener('online', () => { flush(); poll(); refreshLive(true); });
+addEventListener('online', () => { connect(); flush(); refreshLive(true); });
 
 // ---------- start ----------
 fold();

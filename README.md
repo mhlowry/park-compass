@@ -13,7 +13,9 @@ your maximum wait.
   Invite). The other phone opens the link and joins. Each phone remembers who
   it belongs to. Journal, ratings, plans, quests and Hidden Mickey finds sync
   between the phones, end-to-end encrypted with a key from the trip code,
-  through the free ntfy.sh relay.
+  through public [Nostr](https://nostr.com) relays (several at once, so any one
+  being down doesn't matter). The relays only see scrambled text. The signing
+  library is `vendor/secp256k1.js` ([noble-secp256k1](https://github.com/paulmillr/noble-secp256k1), MIT).
 - **Live data** from [ThemeParks.wiki](https://themeparks.wiki) (waits,
   status, hours, showtimes, ticketed events) and
   [Open-Meteo](https://open-meteo.com) (weather, sunset). Read in the browser;
