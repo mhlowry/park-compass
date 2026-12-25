@@ -20,7 +20,8 @@ const srv = http.createServer((req, res) => {
 // The test runs on a fake clock: yesterday afternoon, with the overnight
 // feed turned into a plausible open park (posted waits by appeal, a
 // forecast shaped like a normal day, showtimes as published).
-const FAKE = Date.parse(process.env.FAKE_TIME || '2026-12-21T19:30:00Z');
+const SMART = process.env.SCENARIO === 'smart';
+const FAKE = Date.parse(process.env.FAKE_TIME || (SMART ? new Date().toISOString().slice(0, 10) + 'T19:30:00Z' : '2026-12-21T19:30:00Z'));
 const realStart = Date.now();
 const fakeNow = () => FAKE + (Date.now() - realStart);
 const win = {}; new Function('window', fs.readFileSync(path.join(site, 'data.js'), 'utf8'))(win);
@@ -94,6 +95,12 @@ async function mock(ctx, label, errors) {
       if (f && fs.existsSync(f)) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: m[2] === 'live' ? openPark(fs.readFileSync(f, 'utf8')) : fs.readFileSync(f) });
       return route.fulfill({ status: 404, body: '' });
     }
+    if (u.hostname === 'api.open-meteo.com' && u.searchParams.has('minutely_15')) {
+      // SCENARIO=smart: rain from about 10 to 70 minutes from now
+      const q0 = Math.floor(fakeNow() / 900e3) * 900e3, time = [], precipitation = [];
+      for (let i = 0; i < 12; i++) { const t = q0 + (i + 1) * 900e3; time.push(new Date(t - 5 * 3600e3).toISOString().slice(0, 16)); precipitation.push(SMART && i >= 1 && i <= 4 ? 1.2 : 0); }
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ minutely_15: { time, precipitation } }) });
+    }
     if (u.hostname === 'api.open-meteo.com') {
       const t0 = new Date(fakeNow()); t0.setUTCMinutes(0, 0, 0);
       const times = [], temps = [], pr = [];
@@ -120,6 +127,8 @@ async function mock(ctx, label, errors) {
   const shot = async (page, name) => page.screenshot({ path: path.join(out, name + '.png'), fullPage: false });
   const full = async (page, name) => page.screenshot({ path: path.join(out, name + '.png'), fullPage: true });
   const dismiss = async page => { await page.waitForTimeout(900); if (await page.$('.celebrate')) { console.log('celebration:', await page.$eval('.celebrate h2', e => e.textContent)); await page.click('[data-a=unceleb]'); await page.waitForTimeout(200); } };
+
+  if (SMART) { await smartFlow(mk, dismiss, full, errors); await browser.close(); srv.close(); console.log('ERRORS:', errors.length ? errors : 'none'); return; }
 
   // phone A starts a trip
   const A = await mk('A');
@@ -301,3 +310,92 @@ async function mock(ctx, label, errors) {
   await browser.close();
   srv.close();
 })().catch(e => { console.error('TEST FAILED', e); process.exit(1); });
+
+// SCENARIO=smart: rain radar, skip learning, walking pace, personal waits.
+async function smartFlow(mk, dismiss, full, errors) {
+  const A = await mk('A');
+  A.setDefaultTimeout(6000);
+  const ff = async m => { await A.clock.fastForward(Math.round(m * 60000)); await A.waitForTimeout(400); };
+  const heroId = () => A.$eval('.hero [data-a=detail], .hero [data-a=done]', b => b.dataset.id).catch(() => null);
+  const name = id => A.evaluate(i => CATALOG.find(c => c.id === i)?.n, id);
+  await A.goto('http://localhost:8765/'); await A.waitForTimeout(1500);
+  await A.click('form[data-f=start] button.btn.p'); await A.waitForTimeout(1200);
+  await A.click('[data-a=close]').catch(() => {});
+  await A.click('.pcard[data-k=mk]'); await A.waitForTimeout(500);
+  await A.click('[data-a=arrived][data-v=transport]').catch(() => A.click('[data-a=arrived] >> nth=1'));
+  await A.waitForTimeout(1500); await dismiss(A);
+  // 1. rain radar
+  const alerts = await A.$$eval('.alert b', els => els.map(e => e.textContent));
+  const h0 = await heroId(), indoor = await A.evaluate(i => CATALOG.find(c => c.id === i)?.i, h0);
+  const why = await A.$$eval('.hero .why span, .hero .tag', els => els.map(e => e.textContent));
+  console.log('rain alert:', alerts.find(a => /rain/i.test(a)) || 'NONE');
+  console.log('hero in rain:', await name(h0), '| indoor:', !!indoor, '| why:', why.slice(0, 4));
+  if (!alerts.some(a => /Rain likely in ~\d+ min/.test(a))) errors.push('smart: no rain alert');
+  if (!indoor) errors.push('smart: hero not indoor before rain');
+  await full(A, 'smart-01-rain');
+  // 5. viewing spots for tonight's parade
+  const vw = await A.$eval('.spots', e => e.closest('section').querySelector('.sh small').textContent).catch(() => null);
+  console.log('where to watch:', vw || 'NONE');
+  if (!vw) errors.push('smart: no viewing card');
+  else {
+    console.log('spots offered:', await A.$$eval('.spot b', els => els.map(e => e.textContent)));
+    await A.click('.spot [data-a=spot] >> nth=1'); await A.waitForTimeout(500);
+    const mine = await A.$eval('.spots .mine', e => e.innerText.replace(/\s+/g, ' ')).catch(() => '');
+    console.log('chosen:', mine.slice(0, 160));
+    if (!/Be there by/.test(mine)) errors.push('smart: chosen spot has no time');
+    await A.$eval('.spots', e => e.scrollIntoView());
+    await A.screenshot({ path: require('path').join(process.argv[4] || 'tests/out', 'smart-00-spots.png') });
+  }
+  // 2. skip the same thing three times
+  const X = h0; let skips = 0;
+  for (let i = 0; i < 6 && skips < 3; i++) {
+    if (await heroId() === X) { await A.click('.hero [data-a=notnow]'); skips++; await A.waitForTimeout(300); }
+    if (skips < 3) await ff(46);
+  }
+  await A.click('[data-a=tab][data-v=next]'); await A.waitForTimeout(400);
+  const ask = await A.$eval('.alert.ask b', e => e.textContent).catch(() => null);
+  console.log('skipped', skips, 'times; prompt:', ask || 'NONE');
+  if (skips === 3 && !ask) errors.push('smart: no skip prompt after 3 skips');
+  if (ask) {
+    await full(A, 'smart-02-skip-ask');
+    await A.click('.alert.ask [data-a=skipveto] >> nth=0'); await A.waitForTimeout(500);
+    const vetoed = await A.evaluate(() => document.querySelector('#toast')?.textContent || '');
+    console.log('after "Neither of us":', vetoed.trim(), '| prompt gone:', !(await A.$('.alert.ask')));
+  }
+  // 3. walking pace: log a ride, walk 40% slower than estimated, tap "We're in line", ride, repeat
+  const g = id => A.evaluate(i => CATALOG.find(c => c.id === i)?.g, id);
+  const est = (a, b) => { const R = 6371000, r = x => x * Math.PI / 180, dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)) * 1.35 / 75; };
+  const logIt = async (posted, actual) => { await A.waitForSelector('form[data-f=log]'); await A.fill('#lp', String(posted)); await A.fill('#la', String(actual)); await A.click('form[data-f=log] button.btn.p'); await A.waitForTimeout(600); await dismiss(A); await dismiss(A); };
+  // rides open in the fake park, in a loop 4–12 estimated minutes apart
+  const rides = await A.evaluate(() => [...document.querySelectorAll('[data-a=tab]')].length && CATALOG.filter(c => c.p === 'mk' && c.k === 'ride' && c.g && !c.f.includes('x')).map(c => ({ id: c.id, g: c.g })));
+  await A.click('[data-a=tab][data-v=waits]'); await A.waitForTimeout(500);
+  const onWaits = new Set(await A.$$eval('[data-a=detail]', els => els.map(e => e.dataset.id)));
+  const path = [rides.find(r => onWaits.has(r.id))];
+  while (path.length < 5) { const cur = path[path.length - 1]; const nx = rides.find(r => onWaits.has(r.id) && !path.includes(r) && est(cur.g, r.g) >= 4 && est(cur.g, r.g) <= 12); if (!nx) break; path.push(nx); }
+  const startLine = async id => { await A.click('[data-a=tab][data-v=waits]'); await A.waitForTimeout(300); await A.click(`[data-a=detail][data-id="${id}"]`); await A.waitForTimeout(300); await A.click('#sheet [data-a=inline]'); await A.waitForTimeout(300); };
+  await startLine(path[0].id); await ff(10);
+  await A.click('[data-a=tab][data-v=next]'); await A.waitForTimeout(300);
+  await A.click('.hero [data-a=done]'); await logIt(40, 25);
+  console.log('walk path:', path.map(r => r.id.slice(0, 8)).join(' > '));
+  let walks = 0, last = path[0].id;
+  for (let i = 1; i < path.length; i++) {
+    await ff(est(path[i - 1].g, path[i].g) * 1.4);
+    await startLine(path[i].id); await ff(8);
+    await A.click('[data-a=tab][data-v=next]'); await A.waitForTimeout(300);
+    await A.click('.hero [data-a=done]'); await logIt(40, 25);
+    walks++; last = path[i].id;
+  }
+  await A.click('[data-a=tab][data-v=waits]'); await A.waitForTimeout(500);
+  const pace = await A.$$eval('.help', els => els.map(e => e.textContent).find(t => /pace/.test(t)) || '');
+  console.log('walks timed:', walks, '| pace note:', (pace.match(/[^.]*pace[^.]*\./) || ['NONE'])[0].trim());
+  if (walks >= 3 && !/slower than the estimates/.test(pace)) errors.push('smart: pace not learned');
+  // 4. personal waits: log the same ride twice, then open its page
+  await startLine(last); await ff(5); await A.click('[data-a=tab][data-v=next]'); await A.waitForTimeout(300);
+  await A.click('.hero [data-a=done]'); await logIt(40, 24);
+  await A.click('[data-a=tab][data-v=waits]'); await A.waitForTimeout(300);
+  await A.click(`[data-a=detail][data-id="${last}"]`); await A.waitForTimeout(500);
+  const note = await A.$$eval('#sheet .help', els => els.map(e => e.textContent).find(t => /Posted waits/.test(t)) || 'NONE');
+  console.log('ride page note:', note);
+  if (!/run [34]\d% high/.test(note)) errors.push('smart: no personal wait note');
+  await full(A, 'smart-03-ride-page');
+}

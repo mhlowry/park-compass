@@ -14,6 +14,14 @@ walking trail, showtimes, plans, quests and Hidden Mickey finds syncing.
 
 It ends with `ERRORS: none` when everything passed.
 
+**Smart features** (same file, `SCENARIO=smart`): one phone at 2:30 PM on the
+day the fixtures were fetched (fetch them the same day), with rain arriving in ~15 minutes. Checks the rain alert and an indoor pick,
+choosing a parade viewing spot, the veto prompt after three skips, walking
+pace learned from four walks taken 40% slower than estimated, and the
+"posted waits run high for you" note on a ride logged twice.
+
+    SCENARIO=smart node tests/e2e.js . tests/fixtures tests/out
+
 **Real relay test** (`realsync.js`): two browsers syncing through the actual
 public relays (posts a little encrypted test data that expires in 45 days).
 

@@ -28,6 +28,7 @@ const API = 'https://api.themeparks.wiki/v1/entity/';
 // them is enough; each phone publishes to all and reads from all.
 const RELAYS = ['wss://nos.lol', 'wss://relay.primal.net', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://relay.snort.social', 'wss://relay.damus.io'];
 const NKIND = 30078; // NIP-78: arbitrary app data
+const WXQ = 'https://api.open-meteo.com/v1/forecast?latitude=28.385&longitude=-81.564&minutely_15=precipitation&forecast_minutely_15=12&timezone=America%2FNew_York';
 const WX = 'https://api.open-meteo.com/v1/forecast?latitude=28.385&longitude=-81.564&hourly=temperature_2m,precipitation_probability&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York&daily=sunset&forecast_days=2';
 const MIN = 60000, HR = 3600000;
 const KINDS = new Set(['name', 'log', 'edit', 'unlog', 'pref', 'rate', 'plan', 'unplan', 'loc', 'trip', 'line', 'unline', 'skip', 'quest', 'qadd', 'qdel', 'hm']);
@@ -82,7 +83,11 @@ function dist(a, b) {
   const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
-const walkMin = (a, b) => dist(a, b) * 1.35 / 75;
+// Walking minutes between two points: path factor over straight-line
+// distance, scaled by your own measured pace once there's enough of it.
+let PACE = { f: 1, n: 0, raw: null };
+const walkRaw = (a, b) => dist(a, b) * 1.35 / 75;
+const walkMin = (a, b) => walkRaw(a, b) * PACE.f;
 const pair = (a, b) => [a, b].sort().join('-');
 const who = w => Array.isArray(w) ? w.filter(x => x === 'a' || x === 'b') : [];
 const other = p => p === 'a' ? 'b' : 'a';
@@ -138,7 +143,7 @@ function emit(k, d) {
 
 let S;
 function fold() {
-  S = { names: { a: '', b: '' }, logs: new Map(), prefs: { a: {}, b: {} }, rate: { a: {}, b: {} }, plans: new Map(), locs: [], trip: {}, line: { a: null, b: null }, skip: { a: {}, b: {} }, quests: new Map(), custom: new Map(), hm: new Map() };
+  S = { names: { a: '', b: '' }, logs: new Map(), prefs: { a: {}, b: {} }, rate: { a: {}, b: {} }, plans: new Map(), locs: [], trip: {}, line: { a: null, b: null }, skip: { a: {}, b: {} }, skipN: { a: {}, b: {} }, quests: new Map(), custom: new Map(), hm: new Map() };
   for (const e of st.events) {
     const d = e.d;
     switch (e.k) {
@@ -147,20 +152,51 @@ function fold() {
       case 'edit': { const l = S.logs.get(d.id); if (l && d.patch && typeof d.patch === 'object') S.logs.set(d.id, { ...l, ...d.patch, id: l.id }); break; }
       case 'unlog': S.logs.delete(d.id); break;
       case 'pref': if (S.prefs[d.p] && d.patch && typeof d.patch === 'object') S.prefs[d.p] = { ...S.prefs[d.p], ...d.patch }; break;
-      case 'rate': if (S.rate[d.p]) { if (d.r) S.rate[d.p][d.item] = d.r; else delete S.rate[d.p][d.item]; } break;
+      case 'rate': if (S.rate[d.p]) { if (d.r) S.rate[d.p][d.item] = d.r; else delete S.rate[d.p][d.item]; if (S.skipN[d.p]) S.skipN[d.p][d.item] = 0; } break;
       case 'plan': if (d.id) S.plans.set(d.id, { ...d }); break;
       case 'unplan': S.plans.delete(d.id); break;
       case 'loc': S.locs.push({ ...d, t: e.t }); break;
       case 'trip': S.trip = { ...S.trip, ...d, party: { ...(S.trip.party || {}), ...(d.party || {}) } }; break;
       case 'line': for (const w of who(d.who)) S.line[w] = { item: d.item, t: e.t, who: who(d.who) }; break;
       case 'unline': for (const w of who(d.who)) S.line[w] = null; break;
-      case 'skip': for (const w of who(d.who)) S.skip[w][d.item] = d.until; break;
+      case 'skip': for (const w of who(d.who)) {
+        S.skip[w][d.item] = d.until;
+        const n = S.skipN[w][d.item] || 0;
+        S.skipN[w][d.item] = d.keep ? 0 : d.undo ? Math.max(0, n - 1) : d.until > e.t ? n + 1 : n;
+      } break;
       case 'quest': S.quests.set(d.id, { done: !!d.done, who: who(d.who), t: e.t }); break;
       case 'qadd': S.custom.set(d.id, { id: d.id, cat: 'custom', t: String(d.t || '').slice(0, 80), d: String(d.d || '').slice(0, 120), by: e.p }); break;
       case 'qdel': S.custom.delete(d.id); break;
       case 'hm': if (typeof d.id === 'string') S.hm.set(d.id, { done: !!d.done, who: who(d.who), t: e.t }); break;
     }
   }
+  measurePace();
+}
+// Your real walking pace: time from logging a ride to tapping "We're in line"
+// at the next one, against the estimate for that walk. Gaps too long to be a
+// straight walk are ignored. Needs 3 walks before it changes anything.
+function measurePace() {
+  const obs = [];
+  let last = null;
+  for (const e of st.events) {
+    const d = e.d || {};
+    if (e.k === 'log' && d.type === 'ride' && d.item) last = { item: d.item, t: d.at || e.t, who: who(d.who) };
+    else if (e.k === 'line' && d.item) {
+      const a = last && CAT[last.item], b = CAT[d.item];
+      if (a && b && a !== b && a.p === b.p && a.g && b.g && who(d.who).some(w => last.who.includes(w))) {
+        const est = walkRaw(a.g, b.g), gap = (e.t - last.t) / MIN;
+        if (est >= 3 && gap > 0 && gap <= est * 3 + 5) obs.push(gap / est);
+      }
+      last = null;
+    }
+  }
+  const m = obs.length >= 3 ? median(obs) : null;
+  PACE = { f: m ? clamp(m, 0.75, 1.6) : 1, n: obs.length, raw: m };
+}
+function paceNote() {
+  if (!PACE.raw) return PACE.n ? `Learning your walking pace (${PACE.n} of 3 walks measured).` : '';
+  const d = Math.round((PACE.f - 1) * 100);
+  return Math.abs(d) < 5 ? `Your walking pace matches the estimates (${PACE.n} walks measured).` : `Walks are adjusted to your pace: ${Math.abs(d)}% ${d > 0 ? 'slower' : 'faster'} than the estimates (${PACE.n} walks measured).`;
 }
 const nm = p => S.names[p] || (p === 'a' ? 'Player 1' : 'Player 2');
 const us = () => !st.me ? ['a', 'b'] : st.dev.mode === 'together' ? ['a', 'b'] : [st.me];
@@ -417,15 +453,35 @@ function recordWaits() {
   st.wh = keep;
 }
 async function refreshWx() {
-  if (now() - st.wxAt < 30 * MIN) return;
+  // every 30 min, or every 15 when rain is around
+  const wet = st.wx?.hours?.some(h => h[0] > now() && h[0] < now() + 3 * HR && (h[2] ?? 0) >= 30);
+  if (now() - st.wxAt < (wet ? 15 : 30) * MIN) return;
   try {
-    const j = await getJSON(WX);
-    if (!j.hourly) return;
+    const [hr, qr] = await Promise.allSettled([getJSON(WX), getJSON(WXQ)]);
+    if (hr.status !== 'fulfilled' || !hr.value.hourly) return;
+    const j = hr.value, m = qr.status === 'fulfilled' ? qr.value.minutely_15 : null;
     const sun = {};
     (j.daily?.time || []).forEach((d, i) => { const s = j.daily.sunset?.[i]; if (typeof s === 'string') sun[d] = s.slice(11, 16); });
-    st.wx = { temp: j.current?.temperature_2m, sun, hours: j.hourly.time.map((t, i) => [etMs(t.slice(0, 10), t.slice(11, 16)), j.hourly.temperature_2m[i], j.hourly.precipitation_probability[i]]) };
+    st.wx = { temp: j.current?.temperature_2m, sun, hours: j.hourly.time.map((t, i) => [etMs(t.slice(0, 10), t.slice(11, 16)), j.hourly.temperature_2m[i], j.hourly.precipitation_probability[i]]),
+      q15: Array.isArray(m?.time) && Array.isArray(m.precipitation) ? m.time.map((t, i) => [etMs(t.slice(0, 10), t.slice(11, 16)), m.precipitation[i]]) : null };
     st.wxAt = now(); save(); render();
   } catch { /* weather is optional */ }
+}
+// When rain starts and stops, from the 15-minute forecast (each value is the
+// rain in the 15 minutes before its time). Falls back to the hourly chance.
+function rainSoon() {
+  const w = st.wx, n = now();
+  if (!w || n - st.wxAt > 2 * HR) return null;
+  if (Array.isArray(w.q15) && w.q15.length) {
+    const q = w.q15.filter(r => r[0] > n && r[0] - 15 * MIN < n + 2 * HR && typeof r[1] === 'number');
+    const i = q.findIndex(r => r[1] >= 0.2);
+    if (i < 0) return null;
+    const j = q.findIndex((r, k) => k > i && r[1] < 0.1);
+    const mm = Math.max(...q.slice(i, j < 0 ? undefined : j).map(r => r[1]));
+    return { in: Math.max(0, Math.round((q[i][0] - 15 * MIN - n) / MIN)), until: j < 0 ? null : Math.max(1, Math.round((q[j][0] - 15 * MIN - n) / MIN)), heavy: mm >= 1.5 };
+  }
+  const h = (w.hours || []).find(x => x[0] + HR > n && x[0] < n + 2 * HR && (x[2] ?? 0) >= 60);
+  return h ? { in: Math.max(0, Math.round((h[0] - n) / MIN)), until: null, heavy: false, prob: h[2] } : null;
 }
 function sunsetMs(date = today()) {
   const s = st.wx?.sun?.[date];
@@ -436,10 +492,10 @@ function wxNow() {
   const w = st.wx;
   if (!w || now() - st.wxAt > 4 * HR) return null;
   const n = now(), next = w.hours.filter(h => h[0] >= n - HR && h[0] <= n + 2 * HR);
-  return { temp: w.temp ?? next[0]?.[1], rain: Math.max(0, ...next.map(h => h[2] ?? 0)) };
+  return { temp: w.temp ?? next[0]?.[1], rain: Math.max(0, ...next.map(h => h[2] ?? 0)), q15ok: Array.isArray(w.q15) && w.q15.length > 0 };
 }
 async function loadFiles() {
-  for (const [f, key] of [['quests.json', 'quests'], ['updates.json', 'updates'], ['model.json', 'model'], ['hm.json', 'hm']]) {
+  for (const [f, key] of [['quests.json', 'quests'], ['updates.json', 'updates'], ['model.json', 'model'], ['hm.json', 'hm'], ['viewing.json', 'view']]) {
     try { const j = await getJSON(f + '?t=' + Math.floor(now() / 600000)); if (j && typeof j === 'object') { st[key] = j; save(); } } catch { /* keep last copy */ }
   }
   render(); checkQuests();
@@ -557,7 +613,42 @@ const fresh = k => !!st.live[k] && now() - st.live[k].at < 20 * MIN;
 const shows = x => (x?.sh || []).filter(([s, e]) => e - s <= 90 * MIN);
 const nextShow = (x, after) => shows(x).map(s => s[0]).filter(s => s >= after).sort((a, b) => a - b)[0] ?? null;
 function forecastAt(x, t) { let b = null; for (const [ts, w] of x?.fc || []) if (ts <= t) b = w; return b; }
-const earlyFor = it => it.k === 'spectacular' ? 25 : it.k === 'parade' ? 15 : it.a >= 4 ? 15 : 8;
+// Minutes to arrive before a show: your chosen viewing spot's claim time,
+// or a rule of thumb.
+const earlyFor = it => { const sp = spotFor(it); return sp?.spot ? sp.claim(sp.spot) : it.k === 'spectacular' ? 25 : it.k === 'parade' ? 15 : it.a >= 4 ? 15 : 8; };
+// Where you'll actually be for it: the chosen viewing spot, or the show itself.
+const goal = it => { const sp = spotFor(it); return (sp?.spot && byPre(sp.spot.near)?.g) || it.g; };
+
+// ---------- viewing spots ----------
+let vwRef = null, vwIdx = new Map(), preIdx = new Map(), crowdMemo = {};
+function byPre(p8) {
+  if (!p8) return null;
+  let it = preIdx.get(p8);
+  if (!it) { for (const id in CAT) preIdx.set(id.slice(0, 8), CAT[id]); it = preIdx.get(p8); }
+  return it || null;
+}
+function viewFor(id) {
+  if (vwRef !== st.view) { vwRef = st.view; vwIdx = new Map((Array.isArray(st.view?.list) ? st.view.list : []).filter(v => v && Array.isArray(v.spots) && v.spots.length).map(v => [v.show, v])); }
+  return vwIdx.get(String(id).slice(0, 8)) || null;
+}
+// How busy the park is right now, 0 (quiet) to 1 (packed), from the median
+// posted wait at its big rides: 25 min or less reads quiet, 55+ packed.
+function crowd(k) {
+  const key = k + ':' + st.liveAt;
+  if (crowdMemo.key === key) return crowdMemo.v;
+  const ws = itemsIn(k).filter(it => it.k === 'ride' && it.a >= 4).map(it => live(it.id)).filter(x => x?.s === 'OPERATING' && typeof x.w === 'number' && !shows(x).length).map(x => x.w);
+  const m = ws.length >= 3 ? median(ws) : null;
+  crowdMemo = { key, v: m == null ? null : { f: clamp((m - 25) / 30, 0, 1), m: Math.round(m) } };
+  return crowdMemo.v;
+}
+function spotFor(it) {
+  if (!it || (it.k !== 'spectacular' && it.k !== 'parade')) return null;
+  const v = viewFor(it.id);
+  if (!v) return null;
+  const ch = (S.trip.spots || {})[v.show], i = Number.isInteger(ch) && v.spots[ch] ? ch : null;
+  const cr = crowd(v.p), f = cr ? cr.f : 0.6;
+  return { v, i, spot: i == null ? null : v.spots[i], cr, claim: x => Math.round(x.light + (x.claim - x.light) * f) };
+}
 const maxWaitFor = list => Math.min(...list.map(p => +pref(p).maxWait || 30));
 // Interpolate a per-lag curve from model.json at `lag` minutes.
 function curve(arr, lag, L = st.model?.lags) {
@@ -621,9 +712,19 @@ function predictWait(id, x, lag) {
   return null;
 }
 // Your own posted-vs-actual from the journal (needs a few logged waits).
-function actualRatio() {
+// Your real waits against the posted ones: for one ride once you've logged it
+// twice, otherwise across all rides once you've logged three.
+function actualRatio(id) {
   const ls = [...S.logs.values()].filter(l => l.type === 'ride' && typeof l.posted === 'number' && l.posted >= 10 && typeof l.actual === 'number');
-  return ls.length >= 3 ? { r: median(ls.map(l => l.actual / l.posted)), n: ls.length } : null;
+  const mine = id ? ls.filter(l => l.item === id) : [];
+  if (mine.length >= 2) return { r: median(mine.map(l => l.actual / l.posted)), n: mine.length, own: true };
+  return ls.length >= 3 ? { r: median(ls.map(l => l.actual / l.posted)), n: ls.length, own: false } : null;
+}
+function ratioNote(ar, name) {
+  if (!ar) return '';
+  const d = Math.round((1 - ar.r) * 100);
+  if (Math.abs(d) < 10) return `Posted waits ${ar.own ? 'here' : ''} have been about right for you (${ar.n} logged).`.replace('  ', ' ');
+  return `Posted waits ${ar.own ? `at ${name}` : 'overall'} have run ${Math.abs(d)}% ${d > 0 ? 'high' : 'low'} for you (${ar.n} logged)${d > 0 ? ': the real wait is usually shorter' : ''}.`;
 }
 function dropTime(x, c) {
   if (!x?.fc?.length) return null;
@@ -705,7 +806,7 @@ function context(k, opts = {}) {
     maxWait: maxWaitFor(list),
     walkW: Math.min(...list.map(p => [7, 14, 28][prefs[p].walk] ?? 14)),
     pos: opts.pos || position(k), close: closeFor(k), block: blk, deadline: blk?.leaveBy ?? null,
-    wx: wxNow(), hour: et(now()).h, restDue: restDue(list), t: now(), used: null, chainKinds: null,
+    wx: wxNow(), rain: rainSoon(), hour: et(now()).h, restDue: restDue(list), t: now(), used: null, chainKinds: null,
   };
   c.anchor = opts.noAnchor || !k ? null : anchorShow(k, c);
   return c;
@@ -728,7 +829,7 @@ function anchorShow(k, c) {
     const x = live(it.id);
     if (!x || x.s !== 'OPERATING' || c.used?.has(it.id)) continue;
     if (c.us.every(p => c.logsBy[p].some(l => l.item === it.id && l.at >= t0))) continue;
-    const lead = earlyFor(it), wk = it.g ? walkMin(c.pos, it.g) : 8;
+    const lead = earlyFor(it), gg = goal(it), wk = gg ? walkMin(c.pos, gg) : 8;
     const times = shows(x).map(s => s[0]).filter(s => (s - T) / MIN >= wk + lead && s - T < 150 * MIN && (!c.close || s < c.close)).sort((a, b) => a - b);
     if (!times.length) continue;
     let v = 1;
@@ -746,8 +847,8 @@ function score(it, c) {
   if (it.f.includes('p')) { const h = hours(k); if (!(h.party && hasParty(k) && T > h.party.o - 3 * HR)) return null; }
   if (x) { if (x.s !== 'OPERATING') return null; } else if (fresh(k)) return null;
   for (const p of c.us) { const u = S.skip[p][it.id]; if (u && u > T) return null; }
-  const why = [], walk = it.g ? walkMin(c.pos, it.g) : 6;
-  const timed = shows(x).length > 0;
+  const timed = shows(x).length > 0, gg = timed ? goal(it) : it.g;
+  const why = [], walk = gg ? walkMin(c.pos, gg) : 6;
   let wait = null, posted = null, showAt = null, idle = 0, pred = null;
   if (timed) {
     const early = earlyFor(it);
@@ -780,7 +881,8 @@ function score(it, c) {
     idle = eff;
     if (eff > c.maxWait) return { over: true, it, wait: eff, posted, walk, pred, drop: dropTime(x, c) };
   }
-  const ar = actualRatio(), inLine = !timed && ar && ar.n >= 5 ? eff * clamp(ar.r, 0.4, 1.3) : eff;
+  const ar = actualRatio(it.id), useAr = !timed && ar && (ar.own || ar.n >= 5), inLine = useAr ? eff * clamp(ar.r, 0.4, 1.3) : eff;
+  if (useAr && ar.own && T - now() < MIN && eff >= 15 && Math.abs(1 - ar.r) >= 0.2) why.push({ t: ar.r < 1 ? `Really ~${Math.round(inLine)} min for you` : `Runs long for you (~${Math.round(inLine)} min)`, c: ar.r < 1 ? 'g' : 'w' });
   const total = timed ? (showAt - T) / MIN + it.d : walk + inLine + it.d;
   if (c.deadline && T + total * MIN > c.deadline) return { nofit: true, it };
   if (c.close && (timed ? showAt : T + (walk + eff) * MIN) > c.close) return null;
@@ -823,7 +925,15 @@ function score(it, c) {
   if (walk <= 4) why.push({ t: 'Right nearby', c: 'g' });
   const w = c.wx;
   if (w) {
-    if (w.rain >= 50) { if (it.i) { s *= 1.3; why.push({ t: 'Indoors, rain coming', c: 'g' }); } else s *= 0.75; }
+    const rs = c.rain, ahead = (T - now()) / MIN;
+    if (rs && !(rs.until != null && ahead >= rs.until)) {
+      // minutes until rain from when we'd set off, and how long we'd be outdoors
+      const rin = rs.in - ahead, out = walk + (it.i ? 0 : (wait || 0) + it.d);
+      if (rin <= out + 5) {
+        if (it.i && walk <= Math.max(rin, 3)) { s *= rs.heavy ? 1.45 : 1.35; why.unshift({ t: rin > 0 ? `Inside before the rain (~${Math.round(rin)} min)` : 'Indoors, out of the rain', c: 'g' }); }
+        else if (!it.i) { s *= rin > 0 ? 0.65 : rs.heavy ? 0.4 : 0.55; why.unshift({ t: rin > 0 ? `Rain in ~${Math.round(rin)} min` : 'Outdoors in the rain', c: 'w' }); }
+      }
+    } else if (!rs && w.rain >= 50 && !w.q15ok) { if (it.i) { s *= 1.3; why.push({ t: 'Indoors, rain coming', c: 'g' }); } else s *= 0.75; }
     if (w.temp >= 88 && it.i && c.hour >= 11 && c.hour <= 17) { s *= 1.12; why.push({ t: 'Air-conditioned', c: 'g' }); }
     if (w.temp <= 62 && it.f.includes('w')) { s *= 0.5; why.push({ t: 'Chilly for a splash', c: 'w' }); }
   }
@@ -844,7 +954,7 @@ function score(it, c) {
   if (showAt && (it.k === 'spectacular' || it.k === 'parade')) s *= 1.2;
   const A = c.anchor;
   if (A && A.it.id !== it.id && !timed) {
-    const back = it.g && A.it.g ? walkMin(it.g, A.it.g) : 8;
+    const ag = goal(A.it), back = it.g && ag ? walkMin(it.g, ag) : 8;
     const slack = (A.at - A.lead * MIN - (T + (total + back) * MIN)) / MIN;
     if (slack < 0) { if (A.more) s *= 0.85; else { s *= 0.5; why.push({ t: `Would miss ${A.it.n} (${fmtT(A.at)})`, c: 'w' }); } }
     else if (slack < 30) { s *= 1.1; why.push({ t: `Back in time for ${A.it.n}`, c: 'g' }); }
@@ -870,7 +980,7 @@ function chain(k, first, c0) {
     const arrive = t + r.walk * MIN, start = r.showAt || arrive + r.wait * MIN;
     out.push({ r, from, arrive, start, end: start + r.it.d * MIN });
     used.add(r.it.id); kinds.push(cat(r.it));
-    t = start + r.it.d * MIN; pos = r.it.g || pos; from = r.it.n;
+    t = start + r.it.d * MIN; pos = (r.showAt ? goal(r.it) : r.it.g) || pos; from = r.it.n;
     if (t > now() + 150 * MIN) break;
   }
   return out;
@@ -1064,6 +1174,7 @@ function renderStatus() {
   el.innerHTML = `${w ? `<span>${Math.round(w.temp)}°${w.rain >= 30 ? ` · ${w.rain}% rain` : ''}</span>` : ''}<span><i class="live ${lc}"></i>${st.liveAt ? (age < 1 ? 'Live now' : `Live ${Math.round(age)}m`) : 'Loading'}</span><span>${esc(sync)}${st.outbox.length ? ` (${st.outbox.length})` : ''}</span>`;
 }
 
+let moreIdeas = false, spotOpen = null;
 let heroPick = null; // a "pixie dust" pick that stays on top for a few minutes
 function render() {
   if (!S) fold();
@@ -1076,16 +1187,16 @@ function render() {
   const cur = curPark(), tab = st.dev.tab, mw = maxWaitFor(us());
   app.innerHTML = `
   <header><div class="wrap">
-    <div class="hd"><div class="logo">${LOGO}<b>Park Compass</b></div><div class="sp"></div>
+    <div class="hd"><div class="logo">${LOGO}<b>Park Compass</b></div>
+      <button class="chip park" data-a="parkpick">${cur ? pdot(cur) + esc(PARK[cur].name) : 'Where are you?'} ▾</button><div class="sp"></div>
       <button class="me" data-a="settings" aria-label="Settings">${avatar(st.me)}<span>${esc(nm(st.me))}</span></button></div>
     <div class="ctx">
-      <button class="chip park" data-a="parkpick">${cur ? pdot(cur) + esc(PARK[cur].name) : 'Where are you?'} ▾</button>
       <div class="seg" role="group" aria-label="Together or solo">
         <button data-a="mode" data-v="together" aria-pressed="${st.dev.mode === 'together'}">Together</button>
         <button data-a="mode" data-v="solo" aria-pressed="${st.dev.mode === 'solo'}">Just me</button></div>
       <button class="chip" data-a="maxwait" aria-label="Longest wait">${CI.clock}${mw >= 999 ? 'Any wait' : `${mw} min max`}</button>
-      <div class="stat" id="status"></div>
-    </div></div></header>
+    </div>
+    <div class="stat" id="status"></div></div></header>
   <main><div class="wrap" id="view">${({ next: viewNext, plan: viewPlan, waits: viewWaits, quests: viewQuests, journal: viewJournal }[tab] || viewNext)()}</div></main>
   <nav class="tabs" aria-label="Sections"><div class="wrap">${TABS.map(([k, l]) => `<button data-a="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}>${ICON[k]}${l}</button>`).join('')}</div></nav>`;
   renderStatus();
@@ -1127,15 +1238,67 @@ function viewNext() {
     else if (top) h += heroCard(top, R, !!pick) + trailHtml(chain(cur, top, R.c), R.c);
     else h += emptyHero(R);
   }
+  h += skipAsk(list);
+  const vw = viewCard(cur, R.c);
+  if (vw.soon) h += vw.h;
   h += momentHtml(cur);
   if (!lineP) {
-    const rest = R.top.filter(r => r !== top).slice(0, 5);
-    if (rest.length) h += `<section><div class="sh"><h2>Also magical right now</h2><button class="btn s wand" data-a="pixie">${CI.wand}Pixie dust pick</button></div><div class="list">${rest.map(recRow).join('')}</div></section>`;
+    const rest = R.top.filter(r => r !== top), n = moreIdeas ? 6 : 3;
+    if (rest.length) h += `<section><div class="sh"><h2>Also magical right now</h2><button class="btn s wand" data-a="pixie">${CI.wand}Pixie dust pick</button></div><div class="list">${rest.slice(0, n).map(recRow).join('')}</div>${rest.length > n ? `<button class="more" data-a="moreideas">More ideas</button>` : ''}</section>`;
   }
+  if (!vw.soon) h += vw.h;
   if (R.later.length) h += showsSoon(R);
-  if (R.over.length) h += `<section><div class="sh"><h2>Worth the wait later</h2><small>Over your ${R.c.maxWait} min max now</small></div><div class="list">${R.over.slice(0, 4).map(r => overRow(r, R.c.maxWait)).join('')}</div></section>`;
-  h += outlookHtml();
+  if (R.over.length) h += `<section><div class="sh"><h2>Worth the wait later</h2><small>Over your ${R.c.maxWait} min max now</small></div><div class="list">${R.over.slice(0, 3).map(r => overRow(r, R.c.maxWait)).join('')}</div></section>`;
+  // the park outlook only when it has something to say: a better park, or closing time
+  const cl = closeFor(cur);
+  if (hopAdvice(outlook()) || (cl && cl - now() < 2 * HR)) h += outlookHtml();
   return h;
+}
+// Where to watch the next fireworks or parade, and when to go claim the spot.
+function viewCard(k, c) {
+  const n = now(), t0 = etMs(today(), '00:00');
+  let best = null;
+  for (const v of Array.isArray(st.view?.list) ? st.view.list : []) {
+    const it = v && v.p === k && byPre(v.show);
+    if (!it || it.a <= 0) continue;
+    const x = live(it.id);
+    if (!x || x.s !== 'OPERATING' || c.us.some(p => !wantFor(it, c, p))) continue;
+    if (c.us.every(p => c.logsBy[p].some(l => l.item === it.id && l.at >= t0))) continue;
+    const at = shows(x).map(s => s[0]).filter(t => t > n + 5 * MIN && t - n < 5 * HR && (!c.close || t <= c.close)).sort((a, b) => a - b)[0];
+    if (at && (!best || at < best.at)) best = { v, it, at };
+  }
+  if (!best) return { h: '' };
+  const { v, it, at } = best, sp = spotFor(it), cr = sp.cr;
+  const rows = v.spots.map((s, i) => {
+    const g = byPre(s.near)?.g, wk = g ? walkMin(c.pos, g) : 8, by = at - sp.claim(s) * MIN;
+    return { s, i, wk, by, leave: by - wk * MIN };
+  });
+  const mine = sp.i != null ? rows[sp.i] : null, open = !mine || spotOpen === v.show;
+  const busy = cr ? (cr.f >= 0.67 ? 'expect a busy night' : cr.f <= 0.33 ? 'looks like a quieter night' : 'expect a fair crowd') : null;
+  const timeTxt = r => r.by <= n ? 'Fills up already: go now if you want it' : r.leave <= n + MIN ? `Be there by ${fmtT(r.by)}: leave now` : `Be there by ${fmtT(r.by)} · leave ${fmtT(r.leave)}`;
+  const row = r => `<div class="spot${r === mine ? ' on' : ''}"><div><b>${esc(r.s.name)}</b><small>${timeTxt(r)} · ${walkTxt(r.wk)}</small><p>${esc(r.s.view)}</p></div>
+    ${r === mine ? '<span class="tag g">Your spot</span>' : `<button class="btn s" data-a="spot" data-v="${v.show}" data-i="${r.i}">Watch here</button>`}</div>`;
+  const soon = mine ? mine.leave - n < 45 * MIN : rows.some(r => r.leave > n && r.leave - n < 45 * MIN);
+  const h = `<section><div class="sh"><h2>Where to watch</h2><small>${esc(it.n)} · ${fmtT(at)}</small></div><div class="spots">
+    ${mine ? `<div class="mine"><div class="kick">${CI.pin}Your spot</div><b>${esc(mine.s.name)}</b><p class="big">${timeTxt(mine)} (${walkTxt(mine.wk)})</p><p>${esc(mine.s.where)}</p>${mine.s.exit ? `<p class="exit">After: ${esc(mine.s.exit)}</p>` : ''}
+      <div class="acts"><button class="btn s" data-a="spotopen" data-v="${open ? '' : v.show}">${open ? 'Hide other spots' : 'Other spots'}</button></div></div>` : ''}
+    ${open ? rows.filter(r => r !== mine).map(row).join('') : ''}
+    <p class="help">${busy ? `Big rides are averaging ~${cr.m} min, so ${busy}: times are set for that.` : 'Times assume a fairly busy night.'}</p>
+    <details class="tips"><summary>Tips from fan guides</summary><p>${v.route ? esc(v.route.replace(/\.*$/, '')) + '. ' : ''}${esc(v.tips)} Claim times are typical guidance, not guarantees.</p></details></div></section>`;
+  return { h, soon };
+}
+// After three "Not now"s on the same thing, ask whether it should be a veto.
+function skipAsk(list) {
+  let best = null;
+  for (const p of list) for (const [id, n] of Object.entries(S.skipN[p])) {
+    if (n >= 3 && CAT[id] && !S.rate[p][id] && (!best || n > best.n)) best = { id, n };
+  }
+  if (!best) return '';
+  const it = CAT[best.id], who2 = list.filter(p => (S.skipN[p][best.id] || 0) >= 3 && !S.rate[p][best.id]);
+  const btns = who2.map(p => `<button class="btn s" data-a="skipveto" data-id="${best.id}" data-p="${p}">${who2.length > 1 ? `${esc(nm(p))} only` : 'Stop suggesting it'}</button>`);
+  if (who2.length > 1) btns.unshift(`<button class="btn s p" data-a="skipveto" data-id="${best.id}" data-p="${who2.join(',')}">Neither of us</button>`);
+  return `<div class="alert info ask"><div class="ai">${CI.sparkle}</div><div><b>${usName(who2) === 'you' ? 'You' : esc(usName(who2)).replace(/^./, m => m.toUpperCase())} skipped ${esc(it.n)} ${best.n} times</b><p>Should I stop suggesting it? You can undo this on its page anytime.</p>
+    <div class="acts">${btns.join('')}<button class="btn s" data-a="skipkeep" data-id="${best.id}">Keep suggesting</button></div></div></div>`;
 }
 function emptyHero(R) {
   const c = R.c, blk = c.block;
@@ -1179,17 +1342,17 @@ function trailHtml(steps, c) {
   if (steps.length < 2) return '';
   let h = '';
   for (const s of steps) {
-    const it = s.r.it;
-    h += `<li class="leg">${CI.steps}${walkTxt(s.r.walk)} from ${esc(s.from)}</li>`;
-    h += `<li class="stop" style="${pstyle(it.p)}"><span class="ic">${catIcon(it)}</span><span><span class="tm">${s.r.showAt ? 'Showtime ' + fmtT(s.r.showAt) : fmtT(s.arrive)}</span><b>${esc(it.n)}</b><small>${s.r.showAt ? `Be there by ${fmtT(s.r.showAt - earlyFor(it) * MIN)} for good seats` : s.r.wait >= 1 ? `About ${Math.round(s.r.wait)} min in line` : 'Walk right on'} · ${it.d} min</small></span></li>`;
+    const it = s.r.it, sp = s.r.showAt && spotFor(it);
+    const meta = [walkTxt(s.r.walk), s.r.showAt ? `be ${sp?.spot ? 'at ' + esc(sp.spot.name) : 'there'} by ${fmtT(s.r.showAt - earlyFor(it) * MIN)}` : s.r.wait >= 1 ? `~${Math.round(s.r.wait)} min line` : 'walk right on', `${it.d} min`];
+    h += `<li class="stop" style="${pstyle(it.p)}"><span class="tm">${fmtT(s.r.showAt || s.arrive)}</span><span><b>${esc(it.n)}</b><small>${meta.join(' · ')}</small></span></li>`;
   }
   const b = c.block, end = steps[steps.length - 1].end;
   if (b && b.leaveBy < end + 90 * MIN) h += `<li class="leg">${CI.clock}Then off to ${esc(b.title)}: leave by ${fmtT(b.leaveBy)}</li>`;
-  return `<section><div class="sh"><h2>Your next couple of hours</h2><small>Walks included</small></div><div class="trail-card"><ol class="trail">${h}</ol></div><p class="help">A loose path that re-plans as waits change. Showtimes and the walk between stops are built in.</p></section>`;
+  return `<section><div class="sh"><h2>Your next couple of hours</h2><small>Re-plans as waits change</small></div><div class="trail-card"><ol class="trail">${h}</ol></div></section>`;
 }
 function showsSoon(R) {
   const A = R.c.anchor;
-  return `<section><div class="sh"><h2>Showtimes coming up</h2><small>Leave-by includes the walk</small></div>${A ? `<p class="help" style="margin:-4px 0 10px">Saving room for <b>${esc(A.it.n)}</b> at ${fmtT(A.at)}. I'll keep suggestions that get you back in time.</p>` : ''}<div class="list">${R.later.slice(0, 6).map(laterRow).join('')}</div></section>`;
+  return `<section><div class="sh"><h2>Showtimes coming up</h2><small>Walk included</small></div>${A ? `<p class="help" style="margin:-4px 0 10px">Saving room for <b>${esc(A.it.n)}</b> at ${fmtT(A.at)}. I'll keep suggestions that get you back in time.</p>` : ''}<div class="list">${R.later.slice(0, 3).map(laterRow).join('')}</div>${R.later.length > 3 ? `<button class="more" data-a="allshows">All showtimes</button>` : ''}</section>`;
 }
 function overRow(r, mw) {
   const it = r.it;
@@ -1200,7 +1363,7 @@ function recRow(r) {
   return `<button class="row" data-a="detail" data-id="${it.id}" style="${pstyle(it.p)}"><span class="ic">${catIcon(it)}</span>
     <span class="t">${esc(it.n)}</span>
     <span class="r">${r.showAt ? `<span class="wt">${clock(r.showAt)}<small>showtime</small></span>` : waitNum(r.wait, mw)}</span>
-    <span class="m">${esc(it.l || '')}${it.l ? ' · ' : ''}${walkTxt(r.walk)}<span class="tags">${r.why.slice(0, 2).map(x => `<span class="tag ${x.c}">${esc(x.t)}</span>`).join('')}</span></span></button>`;
+    <span class="m">${esc(it.l || '')}${it.l ? ' · ' : ''}${walkTxt(r.walk)}<span class="tags">${r.why.slice(0, 1).map(x => `<span class="tag ${x.c}">${esc(x.t)}</span>`).join('')}</span></span></button>`;
 }
 function laterRow(r) {
   const it = r.it;
@@ -1246,8 +1409,8 @@ function alertsHtml(cur) {
     a.push({ c: 'good', i: 'sparkle', b: `${CAT[id].n} just reopened`, p: `Posted ${x?.w ?? '?'} min.${pr && pr.kind === 'reopen' ? ` Past reopenings put it at ${pr.lo}–${pr.hi} min by the time you'd get there (${pr.n} measured).` : ''}`, acts: `<button class="btn s" data-a="detail" data-id="${id}">Look</button>` });
   }
   if (st.dev.mode === 'solo') { const o = other(st.me), l = S.line[o]; if (l && CAT[l.item]) a.push({ c: 'info', i: 'clock', b: `${nm(o)} is in line for ${CAT[l.item].n}`, p: `For ${mins((now() - l.t) / MIN)} so far.` }); }
-  const w = wxNow();
-  if (w && w.rain >= 60) a.push({ c: 'warn', i: 'rain', b: `${w.rain}% chance of rain soon`, p: 'Indoor rides and shows are moving up the list.' });
+  const rs = rainSoon();
+  if (rs) a.push({ c: 'warn', i: 'rain', b: rs.in <= 0 ? `Raining now${rs.until ? `, easing in ~${rs.until} min` : ''}` : rs.prob ? `${rs.prob}% chance of rain within the hour` : `${rs.heavy ? 'Heavy rain' : 'Rain'} likely in ~${rs.in} min`, p: 'Indoor rides and shows are moving up the list. Lines often shorten in the rain.' });
   if (!st.liveAt || now() - st.liveAt > 15 * MIN) a.push({ c: 'warn', i: 'clock', b: liveErr ? "Can't reach live wait times" : 'Getting live wait times…', p: liveErr ? 'Using the last waits I saw and typical patterns.' : '', acts: `<button class="btn s" data-a="refresh">Try again</button>` });
   return a.map(x => `<div class="alert ${x.c}"><div class="ai">${CI[x.i] || CI.sparkle}</div><div><b>${esc(x.b)}</b>${x.p ? `<p>${esc(x.p)}</p>` : ''}${x.acts ? `<div class="acts">${x.acts}</div>` : ''}</div></div>`).join('');
 }
@@ -1316,6 +1479,9 @@ function momentHtml(k) {
 
 // ---------- Plan ----------
 function viewPlan() {
+  return planBody() + outlookHtml();
+}
+function planBody() {
   const list = upcoming(['a', 'b']);
   let h = `<section><div class="sh"><h2>Your plan</h2><button class="btn s p" data-a="addplan">Add a block</button></div>`;
   if (!list.length) h += `<div class="empty"><b>A blank page</b>Add the things you're sure about, like a nighttime show or a dinner reservation, and every suggestion will work around them.</div>`;
@@ -1367,7 +1533,7 @@ function viewWaits() {
   <div class="search"><input type="text" id="wq" placeholder="Search ${esc(PARK[k].name)}" autocomplete="off" aria-label="Search attractions"></div>
   <div class="pill-row">${[['best', 'Best now'], ['wait', 'Shortest wait'], ['shows', 'Showtimes'], ['near', 'Nearest'], ['az', 'A to Z']].map(([v, l]) => `<button class="opt" data-a="ws" data-v="${v}" aria-pressed="${st.dev.ws === v}">${l}</button>`).join('')}</div>
   <div class="list" id="wl">${waitRows(k, '')}</div>
-  <p class="help">Live data from ThemeParks.wiki, refreshed every few minutes. ${st.live[k]?.at ? `Updated ${esc(ago(st.live[k].at))}.` : ''} Walks are timed from ${esc(origin(k).n)}.</p></section>`;
+  <p class="help">Live data from ThemeParks.wiki, refreshed every few minutes. ${st.live[k]?.at ? `Updated ${esc(ago(st.live[k].at))}.` : ''} Walks are timed from ${esc(origin(k).n)}. ${esc(paceNote())}</p></section>`;
 }
 function waitRows(k, q) {
   const c = context(k, { noBlock: true }), o = origin(k), mw = c.maxWait;
@@ -1530,7 +1696,7 @@ function detailSheet(id) {
   const mx = Math.max(10, ...fc.map(f => f[1] || 0));
   const chart = fc.length ? `<svg class="chart" viewBox="0 0 ${fc.length * 30} 120" preserveAspectRatio="none" role="img" aria-label="Forecast waits today">${fc.map((f, i) => { const hgt = Math.round(90 * (f[1] || 0) / mx), isNow = Math.abs(f[0] - now()) < 30 * MIN; return `<rect x="${i * 30 + 4}" y="${100 - hgt}" width="22" height="${hgt}" rx="5" fill="${isNow ? '#ff5fa2' : 'var(--line)'}"/><text x="${i * 30 + 15}" y="116" font-size="10" text-anchor="middle" fill="var(--mute)">${et(f[0]).h % 12 || 12}</text>${f[1] ? `<text x="${i * 30 + 15}" y="${96 - hgt}" font-size="10" text-anchor="middle" fill="var(--ink)">${f[1]}</text>` : ''}`; }).join('')}</svg><p class="help">Forecast wait by hour today (ThemeParks.wiki)</p>` : '';
   const st8 = !x ? 'No live data' : x.s === 'OPERATING' ? (shows(x).length ? 'Showtimes below' : x.w != null ? `${x.w} min posted wait` : 'Open') : x.s === 'DOWN' ? 'Temporarily down' : x.s === 'REFURBISHMENT' ? 'Closed for refurbishment' : 'Closed';
-  const wk = it.g ? walkMin(o.g, it.g) : 6, early = earlyFor(it);
+  const wk = goal(it) ? walkMin(o.g, goal(it)) : 6, early = earlyFor(it);
   const times = shows(x).map(s => s[0]).filter(t => t > now() - 5 * MIN).sort((a, b) => a - b);
   const showList = times.length ? `<label class="fl">Showtimes today</label><div class="tags">${times.slice(0, 12).map(t => { const lb = t - (wk + early) * MIN; return `<span class="tag ${lb > now() ? 'g' : ''}">${fmtT(t)}${lb > now() ? ` · leave ${fmtT(lb)}` : t > now() ? ' · go now' : ''}</span>`; }).join('')}</div><p class="help">${walkTxt(wk)} from ${esc(o.n)}, plus ${early} min to settle in for a good spot.</p>` : '';
   const pr = !shows(x).length && x ? predictWait(id, x, wk) : null;
@@ -1540,6 +1706,7 @@ function detailSheet(id) {
   openSheet(`<h2>${esc(it.n)}</h2><p class="sub">${pdot(it.p)} ${esc(PARK[it.p].name)}${it.l ? ' · ' + esc(it.l) : ''} · ${esc(st8)}${x?.sr ? ' · single rider line' : ''} · ${walkTxt(wk)}</p>
     ${rf ? `<div class="alert warn"><div class="ai">${CI.bell}</div><div><b>Refurbishment ${rf.from ? 'from ' + esc(shortDay(rf.from)) : ''}${rf.to ? ' until ' + esc(shortDay(rf.to)) : ''}</b>${rf.note ? `<p>${esc(rf.note)}</p>` : ''}</div></div>` : ''}
     ${predHtml}
+    ${(() => { const ar = !shows(x).length ? actualRatio(id) : null; return ar && ar.own ? `<p class="help">${esc(ratioNote(ar, it.n))}</p>` : ''; })()}
     ${it.x ? `<p class="fun" style="font-style:italic">${esc(it.x)}</p>` : ''}
     ${r?.why ? `<div class="tags" style="margin-bottom:12px">${r.why.map(w => `<span class="tag ${w.c}">${esc(w.t)}</span>`).join('')}</div>` : r?.over ? `<div class="tags" style="margin-bottom:12px"><span class="tag w">Over your ${c.maxWait} min max${r.drop ? `, usually under by ${fmtT(r.drop)}` : ''}</span></div>` : ''}
     ${showList}${chart}
@@ -1811,7 +1978,7 @@ const ACT = {
   inline: b => { emit('line', { who: us(), item: b.dataset.id }); closeSheet(); toast('Timer started. Have fun in line!'); },
   unline: () => { emit('unline', { who: us() }); },
   done: b => { const l = us().map(p => S.line[p]).find(x => x && x.item === b.dataset.id); logSheet(b.dataset.id, b.dataset.w, b.dataset.line || l?.t); },
-  notnow: b => { emit('skip', { who: us(), item: b.dataset.id, until: now() + 45 * MIN }); toast('Hidden for 45 minutes', () => emit('skip', { who: us(), item: b.dataset.id, until: 0 })); },
+  notnow: b => { emit('skip', { who: us(), item: b.dataset.id, until: now() + 45 * MIN }); const id = b.dataset.id, w = us(); toast('Hidden for 45 minutes', () => emit('skip', { who: w, item: id, until: 0, undo: 1 })); render(); },
   pixie: () => {
     const cur = curPark();
     if (!cur) return;
@@ -1859,6 +2026,12 @@ const ACT = {
   hm: b => { const id = b.dataset.id, s = S.hm.get(id), done = !s?.done; emit('hm', { id, done, who: us() }); if (done) { pixie(); toast('Found one! Ears up!'); checkQuests(); } if (sheetCtx?.kind === 'hm') hmSheet(sheetCtx.id); },
   hmsheet: b => hmSheet(b.dataset.id),
   vetoes: () => vetoSheet(),
+  moreideas: () => { moreIdeas = true; render(); },
+  allshows: () => { st.dev.tab = 'waits'; st.dev.ws = 'shows'; st.dev.wp = curPark() || st.dev.wp; save(); render(); scrollTo(0, 0); },
+  spot: b => { const v = b.dataset.v, i = +b.dataset.i, sh = viewFor(v); emit('trip', { spots: { ...(S.trip.spots || {}), [v]: i } }); spotOpen = null; toast(`${sh?.spots[i]?.name || 'Spot'} it is. Suggestions will get you there in time.`); render(); },
+  spotopen: b => { spotOpen = b.dataset.v || null; render(); },
+  skipveto: b => { const id = b.dataset.id, ps = b.dataset.p.split(',').filter(p => p === 'a' || p === 'b'); for (const p of ps) emit('rate', { p, item: id, r: 'never' }); toast(`Vetoed ${CAT[id]?.n || ''}`, () => { for (const p of ps) emit('rate', { p, item: id, r: null }); }); render(); },
+  skipkeep: b => { emit('skip', { who: us(), item: b.dataset.id, until: 0, keep: 1 }); toast('Okay, it stays on the list'); render(); },
   undo: () => { const u = window.__undo; window.__undo = null; $('#toast').classList.remove('on'); if (u) u(); },
   star: b => { const box = b.closest('.stars'), v = +b.dataset.v, cur = +box.dataset.stars; const nv = cur === v ? 0 : v; box.dataset.stars = nv; box.querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', i < nv)); },
   joinas: b => {

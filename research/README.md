@@ -90,3 +90,24 @@ Blocked for automated fetching: allears.net (Steve Barrett's detailed
 columns), disneyfoodblog.com, wdwinfo.com, wdwmagic.com, Reddit, fandom.
 hiddenmickeyguide.com was unreachable from the research sandbox. Getting
 Barrett's material would roughly double each park's list.
+
+## Viewing spots (Dec 25, 2026)
+
+`viewing.json` covers 9 nighttime shows and parades (32 spots), each with a
+busy-night and quiet-night claim time and the nearest catalog entry for the
+walk. Sources: Disney Tourist Blog, TouringPlans, BlogMickey, Inside the Magic,
+WDWNT, Disney's own pages (AllEars and Undercover Tourist from search
+summaries only; they refuse automated fetching).
+
+Uncertain, worth re-checking before the next trip:
+- Starlight claim times: sources disagree widely (TouringPlans ~2.5 h early in
+  Town Square during its debut; Disney Tourist Blog under an hour). The file
+  uses middle values.
+- Adventure Friends Cavalcade claim times are estimates; no source gives any.
+- Disney Movie Magic / Wonderful World of Animation spot advice is mostly
+  2019–2022, and the plaza outside the Chinese Theater had construction in 2026.
+- Luminous may be replaced (2026 rumor of an IllumiNations return).
+- A few spots point at seasonal or roaming catalog entries for their location
+  (Meet Asha, Matsuriza, the Rose & Crown musician, The Record Setters,
+  Wilderness Explorers). `tools/build_viewing.py` falls back to the show itself
+  if one of those ids disappears from `data.js`.
